@@ -145,3 +145,51 @@ class TestCatchWeightCheckedAtItemLevel:
         cw = [f for f in result.findings if f.rule_id == "missing_catch_weight"]
         assert len(cw) == 1
         assert "item" in cw[0].location
+
+
+class TestDuplicateAndMissingHLIdIsFlagged:
+    def test_duplicate_hl01_id_is_flagged_without_dropping_loops(self):
+        raw = (
+            "ISA*00*          *00*          *ZZ*SUPPLIER       *ZZ*WALMART        "
+            "*260510*1430*U*00501*000000001*0*P*>~"
+            "GS*SH*SUPPLIER*WALMART*20260510*143000*1*X*005010~"
+            "ST*856*0001~"
+            "BSN*00*SHP001*20260510*1430~"
+            "HL*1**S~"
+            "TD5*B*2*UPSN*M~"
+            "DTM*011*20260510~"
+            "N1*ST*WALMART DC 6025*92*0006025~"
+            "HL*2*1*O~"
+            "PRF*PO123~"
+            "HL*2*2*P~"
+            "SE*11*0001~"
+            "GE*1*1~"
+            "IEA*1*000000001~"
+        )
+        result = validate_856(parse_envelope(tokenize(raw)))
+        result = validate_856_walmart(result)
+        dup = [f for f in result.findings if f.rule_id == "duplicate_hl_id"]
+        assert len(dup) == 1
+        assert "HL 2" in dup[0].message
+        assert dup[0].severity == Severity.BLOCKS_TRANSMISSION
+        # Original HL*2 (Order) stays intact in the tree alongside duplicate HL*2 (Pack)
+        levels = [n.level_code for n in collect_all_nodes(result.hl_tree)]
+        assert levels == ["S", "O", "P"]
+
+    def test_missing_hl01_id_is_flagged(self):
+        raw = (
+            "ISA*00*          *00*          *ZZ*SUPPLIER       *ZZ*WALMART        "
+            "*260510*1430*U*00501*000000001*0*P*>~"
+            "GS*SH*SUPPLIER*WALMART*20260510*143000*1*X*005010~"
+            "ST*856*0001~"
+            "BSN*00*SHP001*20260510*1430~"
+            "HL*1**S~"
+            "HL**1*O~"
+            "SE*4*0001~"
+            "GE*1*1~"
+            "IEA*1*000000001~"
+        )
+        result = validate_856(parse_envelope(tokenize(raw)))
+        missing = [f for f in result.findings if f.rule_id == "missing_hl_id"]
+        assert len(missing) == 1
+        assert missing[0].severity == Severity.BLOCKS_TRANSMISSION
