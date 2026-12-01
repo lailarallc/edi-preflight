@@ -177,7 +177,8 @@ def _parse_hl_tree(segments: list[Segment]) -> list[HLNode]:
                 parent_id=parent_id,
                 level_code=level_code,
             )
-            nodes[hl_id] = node
+            if hl_id and hl_id not in nodes:
+                nodes[hl_id] = node
             current_node = node
             if not parent_id:
                 roots.append(node)
@@ -305,6 +306,39 @@ def _validate_structural(envelope: Envelope, result: ValidationResult) -> None:
             segment_id="HL",
         ))
 
+    if any(not s.element(1).strip() for s in hl_segments):
+        result.findings.append(Finding(
+            rule_id="missing_hl_id",
+            severity=Severity.BLOCKS_TRANSMISSION,
+            layer="structural",
+            message="One or more HL segments are missing HL01 (Hierarchical ID Number).",
+            segment_id="HL",
+            element_id="HL01",
+        ))
+
+    seen_hl_ids: set[str] = set()
+    dup_hl_ids: list[str] = []
+    for s in hl_segments:
+        seg_id = s.element(1).strip()
+        if not seg_id:
+            continue
+        if seg_id in seen_hl_ids and seg_id not in dup_hl_ids:
+            dup_hl_ids.append(seg_id)
+        seen_hl_ids.add(seg_id)
+    if dup_hl_ids:
+        result.findings.append(Finding(
+            rule_id="duplicate_hl_id",
+            severity=Severity.BLOCKS_TRANSMISSION,
+            layer="structural",
+            message=(
+                "Duplicate HL01 identifier(s) found — each HL loop must have a unique ID: "
+                + ", ".join(f"HL {i}" for i in dup_hl_ids)
+                + "."
+            ),
+            segment_id="HL",
+            element_id="HL01",
+        ))
+
     shipment_nodes = [n for n in all_nodes if n.level_code == "S"]
     if not shipment_nodes:
         result.findings.append(Finding(
@@ -344,9 +378,19 @@ def _validate_structural(envelope: Envelope, result: ValidationResult) -> None:
                     segment_id="GE",
                 ))
 
-    # Check ST/SE segment count
+    # Check ST/SE control number & segment count
     se_segs = [s for s in all_segs if s.segment_id == "SE"]
     if se_segs:
+        se_control = se_segs[0].element(2).strip()
+        if tx.control_number != se_control:
+            result.findings.append(Finding(
+                rule_id="st_se_mismatch",
+                severity=Severity.BLOCKS_TRANSMISSION,
+                layer="structural",
+                message=f"ST02 control number '{tx.control_number}' does not match SE02 control number '{se_control}'.",
+                segment_id="SE",
+                element_id="SE02",
+            ))
         se_count_str = se_segs[0].element(1).strip()
         if se_count_str and not se_count_str.isdigit():
             result.findings.append(Finding(
