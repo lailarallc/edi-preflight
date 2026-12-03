@@ -494,3 +494,23 @@ class TestSortedFindings:
         sorted_f = result.sorted_findings()
         for i in range(len(sorted_f) - 1):
             assert sorted_f[i].severity.order <= sorted_f[i + 1].severity.order
+
+
+class TestSTSEMismatch:
+    def test_flags_control_number_mismatch(self):
+        raw = (
+            "ISA*00*          *00*          *ZZ*SUPPLIER       *ZZ*WALMART        "
+            "*260510*1430*U*00501*000000001*0*P*>~"
+            "GS*SH*SUPPLIER*WALMART*20260510*143000*1*X*005010~"
+            "ST*856*0001~"
+            "BSN*00*SHP001*20260510*1430~"
+            "HL*1**S~"
+            "SE*3*9999~"
+            "GE*1*1~"
+            "IEA*1*000000001~"
+        )
+        result = validate_856(parse_envelope(tokenize(raw)))
+        findings = [f for f in result.findings if f.rule_id == "st_se_mismatch"]
+        assert len(findings) == 1
+        assert findings[0].severity == Severity.BLOCKS_TRANSMISSION
+        assert findings[0].element_id == "SE02"
