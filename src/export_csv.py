@@ -17,7 +17,9 @@ def _neutralize(value):
     return value
 
 
-def export_850_csv(po: PurchaseOrder) -> str:
+def export_850_csv(po: PurchaseOrder, retailer_label: str) -> str:
+    """retailer_label is the display label, never the real name: the rows carry
+    dollar amounts (owner ruling 2026-12-07)."""
     buf = io.StringIO()
     writer = csv.writer(buf)
 
@@ -52,7 +54,7 @@ def export_850_csv(po: PurchaseOrder) -> str:
     for item in po.line_items:
         writer.writerow([_neutralize(cell) for cell in [
             po.po_number,
-            po.retailer.value,
+            retailer_label,
             po.po_date,
             item.line_number,
             item.description,

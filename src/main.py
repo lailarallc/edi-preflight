@@ -196,6 +196,7 @@ async def parse_edi(
         "po": po,
         "po_type_label": _PO_TYPE_LABELS.get(po.po_type, po.po_type),
         "purpose_label": _PURPOSE_LABELS.get(po.purpose_code, po.purpose_code),
+        "retailer_label": _RETAILER_DISPLAY_LABELS.get(po.retailer, "Unknown"),
         "edi_content": content,
     })
 
@@ -266,7 +267,7 @@ def export_csv(edi_text: str = Form("")):
     if error:
         return error
 
-    csv_content = export_850_csv(po)
+    csv_content = export_850_csv(po, _RETAILER_DISPLAY_LABELS.get(po.retailer, "Unknown"))
     filename = f"PO_{_safe_filename(po.po_number)}.csv" if po.po_number else "purchase_order.csv"
 
     return Response(
@@ -282,7 +283,7 @@ def export_pdf(edi_text: str = Form("")):
     if error:
         return error
 
-    pdf_bytes = export_850_pdf(po)
+    pdf_bytes = export_850_pdf(po, _RETAILER_DISPLAY_LABELS.get(po.retailer, "Unknown"))
     filename = f"PO_{_safe_filename(po.po_number)}.pdf" if po.po_number else "purchase_order.pdf"
 
     return Response(

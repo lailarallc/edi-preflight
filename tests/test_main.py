@@ -1,5 +1,7 @@
 """Endpoint tests for the FastAPI application."""
 
+import csv
+import io
 import re
 from pathlib import Path
 
@@ -139,6 +141,36 @@ class TestNoRealRetailerNameBesideAssumedDollars:
         assert label in visible
         for name in _REAL_NAMES:
             assert name not in visible, f"{retailer}: real name {name!r} on the results page"
+
+    def test_850_results_page_shows_label_not_real_name(self):
+        edi = _read_sample("walmart", "850_with_allowances.edi")
+        r = client.post("/parse", data={"edi_text": edi})
+        assert r.status_code == 200
+        visible = _visible_results_text(r.text)
+        assert ">National mass retailer<" in visible
+        for name in _REAL_NAMES:
+            assert name not in visible, f"real name {name!r} on the 850 results page"
+
+    def test_850_csv_export_uses_the_display_label(self):
+        edi = _read_sample("walmart", "850_with_allowances.edi")
+        r = client.post("/export/csv", data={"edi_text": edi})
+        assert r.status_code == 200
+        rows = list(csv.reader(io.StringIO(r.text)))
+        assert rows[0][1] == "Retailer"
+        assert rows[1:] and all(row[1] == "National mass retailer" for row in rows[1:])
+
+    def test_850_pdf_export_receives_the_display_label(self, monkeypatch):
+        # PDF text is font-subset encoded; capture the label handed to the exporter.
+        seen = {}
+
+        def _capture(po, retailer_label):
+            seen["label"] = retailer_label
+            return b"%PDF-"
+
+        monkeypatch.setattr("src.main.export_850_pdf", _capture)
+        edi = _read_sample("walmart", "850_with_allowances.edi")
+        client.post("/export/pdf", data={"edi_text": edi})
+        assert seen["label"] == "National mass retailer"
 
     def test_validation_pdf_receives_the_display_label(self, monkeypatch):
         # The PDF's text is font-subset encoded, so capture the label the
