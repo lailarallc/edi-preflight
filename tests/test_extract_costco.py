@@ -28,10 +28,10 @@ class TestCostcoBasicPO:
     def test_po_number(self):
         assert self.po.po_number == "7012345678"
 
-    def test_ship_to_is_costco_depot(self):
+    def test_ship_to_is_club_retailer_depot(self):
         st = self.po.ship_to
         assert st is not None
-        assert "COSTCO" in st.entity_name
+        assert "CLUB RETAILER" in st.entity_name
         assert "MIRA LOMA" in st.entity_name
 
     def test_line_item_count(self):

@@ -70,7 +70,7 @@ class TestCsvExportBasicPO:
     def test_ship_to_populated(self):
         first_data = self.rows[1]
         ship_to_name = first_data[18]
-        assert ship_to_name == "WALMART DC 6025"
+        assert ship_to_name == "NATIONAL MASS RETAILER DC 6025"
 
     def test_output_is_valid_csv(self):
         reader = csv.reader(io.StringIO(self.csv_text))

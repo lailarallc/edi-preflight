@@ -122,6 +122,13 @@ _FEE_SAMPLES = [
     ("costco", "costco", "856_missing_segments.edi", "Club retailer"),
 ]
 _REAL_NAMES = ["Walmart", "Amazon", "UNFI", "KeHE", "Costco"]
+_REAL_NAME_PATTERN = re.compile("|".join(_REAL_NAMES), re.IGNORECASE)
+_SAMPLE_850S = sorted(SAMPLES.glob("*/850_*.edi"))
+
+
+def _real_names_in(text: str) -> list[str]:
+    """Real retailer names in any letter case (sample N1 names are capitals)."""
+    return sorted(set(m.group(0) for m in _REAL_NAME_PATTERN.finditer(text)))
 
 
 def _visible_results_text(html: str) -> str:
@@ -139,8 +146,7 @@ class TestNoRealRetailerNameBesideAssumedDollars:
         assert "Model assumption:" in r.text, f"{retailer}: expected an assumed fee"
         visible = _visible_results_text(r.text)
         assert label in visible
-        for name in _REAL_NAMES:
-            assert name not in visible, f"{retailer}: real name {name!r} on the results page"
+        assert _real_names_in(visible) == [], f"{retailer}: real name on the results page"
 
     def test_850_results_page_shows_label_not_real_name(self):
         edi = _read_sample("walmart", "850_with_allowances.edi")
@@ -148,8 +154,13 @@ class TestNoRealRetailerNameBesideAssumedDollars:
         assert r.status_code == 200
         visible = _visible_results_text(r.text)
         assert ">National mass retailer<" in visible
-        for name in _REAL_NAMES:
-            assert name not in visible, f"real name {name!r} on the 850 results page"
+        assert _real_names_in(visible) == []
+
+    @pytest.mark.parametrize("path", _SAMPLE_850S, ids=lambda p: f"{p.parent.name}/{p.name}")
+    def test_every_850_sample_page_has_no_real_name_in_any_case(self, path):
+        r = client.post("/parse", data={"edi_text": path.read_text()})
+        assert r.status_code == 200
+        assert _real_names_in(_visible_results_text(r.text)) == []
 
     def test_850_csv_export_uses_the_display_label(self):
         edi = _read_sample("walmart", "850_with_allowances.edi")

@@ -77,6 +77,6 @@ class TestDemo850Golden:
         assert len(po.header_allowances) == 2
         assert len(po.all_allowances) == 6
         assert [(a.entity_code, a.entity_name) for a in po.addresses] == [
-            ("ST", "WALMART RDC 7033"),
-            ("BT", "WALMART ACCOUNTS PAYABLE"),
+            ("ST", "NATIONAL MASS RETAILER RDC 7033"),
+            ("BT", "NATIONAL MASS RETAILER ACCOUNTS PAYABLE"),
         ]
