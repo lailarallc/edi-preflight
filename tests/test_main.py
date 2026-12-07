@@ -89,6 +89,12 @@ class TestValidate856:
         assert r.status_code == 200
         assert "finding" in r.text.lower() or "Finding" in r.text
 
+    def test_chargeback_tile_labels_the_per_case_fee_as_a_model_assumption(self):
+        edi = _read_sample("walmart", "856_bad_dtm.edi")
+        r = client.post("/validate", data={"edi_text": edi, "retailer": "walmart"})
+        assert r.status_code == 200
+        assert "Model assumption: $1.00 per affected case" in r.text
+
     def test_validate_empty_input(self):
         r = client.post("/validate", data={"edi_text": "", "retailer": "auto"})
         assert r.status_code == 200

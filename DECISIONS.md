@@ -64,7 +64,11 @@ Each entry:
 
 ## Writing & Voice
 
-[Voice, style, terminology decisions specific to this project]
+### 2026-12-06 — Label per-unit chargeback fees on the results tile as model assumptions
+- **Decision:** Each "Est. Chargebacks" tile carries a line "Model assumption: $X per affected <unit>".
+- **Why:** The fee is a hard-coded per-unit rate in each `validate_856_<retailer>.py` `_FEES` table, not computed from the user's data. The demo's $1.00 is `invalid_sscc18_format` in `validate_856_walmart.py`. The reader should see that the dollar figure is rate x count, and that the rate is assumed.
+- **Scope:** `src/templates/partials/validation_results.html` summary tiles. Values unchanged.
+- **Do not:** change a fee value as part of a labeling change.
 
 ---
 

@@ -63,6 +63,7 @@
             <div class="summary-stat">
                 <span class="stat-number stat-fee">{{ group.subtotal | currency }}</span>
                 <span class="stat-label">Est. Chargebacks — {{ group.count }} &times; per {{ group.fee_per }}</span>
+                <span class="stat-label">Model assumption: {{ (group.subtotal / group.count) | currency }} per affected {{ group.fee_per }}</span>
             </div>
             {% endfor %}
         </div>
