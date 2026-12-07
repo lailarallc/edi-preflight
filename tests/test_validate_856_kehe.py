@@ -53,6 +53,10 @@ class TestWrongHLOrderKeHE:
         # The hierarchy violation is the primary finding
         assert len(prf_findings) == 0
 
-    def test_finding_references_kehe(self):
+    def test_finding_names_the_hierarchy_without_naming_the_retailer(self):
+        # Findings render beside assumed chargeback dollars, so the message says
+        # "this retailer" rather than a real name (owner ruling 2026-12-06).
         hl_findings = [f for f in self.result.findings if f.rule_id == "wrong_hl_hierarchy"]
-        assert any("KeHE" in f.message for f in hl_findings)
+        assert hl_findings
+        assert all("this retailer's" in f.message for f in hl_findings)
+        assert not any("KeHE" in f.message for f in hl_findings)

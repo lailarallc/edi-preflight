@@ -24,7 +24,7 @@ _LIGHT_GRAY = colors.HexColor("#f2f2f2")
 _BORDER = colors.HexColor("#d9d9d9")
 
 
-def _build_header_section(po: PurchaseOrder) -> list:
+def _build_header_section(po: PurchaseOrder, retailer_label: str) -> list:
     elements = []
 
     title_style = _STYLES["Title"].clone("po_title")
@@ -32,7 +32,7 @@ def _build_header_section(po: PurchaseOrder) -> list:
     title_style.spaceAfter = 4
 
     elements.append(Paragraph(
-        f"{_esc(po.retailer.value.title())} — PO #{_esc(po.po_number)}",
+        f"{_esc(retailer_label)}: PO #{_esc(po.po_number)}",
         title_style,
     ))
 
@@ -195,7 +195,7 @@ def _build_totals_section(po: PurchaseOrder) -> list:
     return elements
 
 
-def export_850_pdf(po: PurchaseOrder) -> bytes:
+def export_850_pdf(po: PurchaseOrder, retailer_label: str) -> bytes:
     register_fonts()
     _STYLES["Normal"].fontName = SANS
     _STYLES["Title"].fontName = SERIF_BOLD
@@ -213,7 +213,7 @@ def export_850_pdf(po: PurchaseOrder) -> bytes:
     )
 
     elements = []
-    elements.extend(_build_header_section(po))
+    elements.extend(_build_header_section(po, retailer_label))
     elements.extend(_build_line_items_table(po))
     elements.extend(_build_allowances_section(po))
     elements.extend(_build_totals_section(po))

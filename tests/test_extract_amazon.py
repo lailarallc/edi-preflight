@@ -27,10 +27,10 @@ class TestAmazonBasicPO:
     def test_po_type_is_new_order(self):
         assert self.po.po_type == "NE"
 
-    def test_ship_to_is_amazon_fc(self):
+    def test_ship_to_is_online_retailer_fc(self):
         st = self.po.ship_to
         assert st is not None
-        assert "AMAZON" in st.entity_name
+        assert "ONLINE RETAILER" in st.entity_name
         assert "BFI4" in st.entity_name
 
     def test_line_item_count(self):

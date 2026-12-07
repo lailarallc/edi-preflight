@@ -196,6 +196,7 @@ async def parse_edi(
         "po": po,
         "po_type_label": _PO_TYPE_LABELS.get(po.po_type, po.po_type),
         "purpose_label": _PURPOSE_LABELS.get(po.purpose_code, po.purpose_code),
+        "retailer_label": _RETAILER_DISPLAY_LABELS.get(po.retailer, "Unknown"),
         "edi_content": content,
     })
 
@@ -240,7 +241,7 @@ def _validate_856_or_error(edi_text: str, retailer: str = "auto"):
             media_type="text/plain",
         )
 
-    retailer_label = _RETAILER_LABELS.get(detected, detected.value.title())
+    retailer_label = _RETAILER_DISPLAY_LABELS.get(detected, "Unknown")
     return result, retailer_label, detected, None
 
 
@@ -266,7 +267,7 @@ def export_csv(edi_text: str = Form("")):
     if error:
         return error
 
-    csv_content = export_850_csv(po)
+    csv_content = export_850_csv(po, _RETAILER_DISPLAY_LABELS.get(po.retailer, "Unknown"))
     filename = f"PO_{_safe_filename(po.po_number)}.csv" if po.po_number else "purchase_order.csv"
 
     return Response(
@@ -282,7 +283,7 @@ def export_pdf(edi_text: str = Form("")):
     if error:
         return error
 
-    pdf_bytes = export_850_pdf(po)
+    pdf_bytes = export_850_pdf(po, _RETAILER_DISPLAY_LABELS.get(po.retailer, "Unknown"))
     filename = f"PO_{_safe_filename(po.po_number)}.pdf" if po.po_number else "purchase_order.pdf"
 
     return Response(
@@ -300,12 +301,25 @@ _RETAILER_VALIDATORS = {
     Retailer.COSTCO: validate_856_costco,
 }
 
+# Real names: used only where no dollar figure appears (the results-CTA mailto).
 _RETAILER_LABELS = {
     Retailer.WALMART: "Walmart",
     Retailer.AMAZON: "Amazon",
     Retailer.UNFI: "UNFI",
     Retailer.KEHE: "KeHE",
     Retailer.COSTCO: "Costco",
+    Retailer.UNKNOWN: "Unknown",
+}
+
+# Display labels: the results page and validation PDF print assumed chargeback
+# dollars, and a real retailer name never sits beside an assumed dollar amount
+# (owner ruling 2026-12-06; labels follow the fleet retailer_display_labels map).
+_RETAILER_DISPLAY_LABELS = {
+    Retailer.WALMART: "National mass retailer",
+    Retailer.AMAZON: "Online retailer",
+    Retailer.UNFI: "Distributor A",
+    Retailer.KEHE: "Distributor B",
+    Retailer.COSTCO: "Club retailer",
     Retailer.UNKNOWN: "Unknown",
 }
 
@@ -383,6 +397,7 @@ async def validate_edi(
         })
 
     retailer_label = _RETAILER_LABELS.get(detected, detected.value.title())
+    retailer_display = _RETAILER_DISPLAY_LABELS.get(detected, "Unknown")
 
     finding_counts = {
         "total": len(result.findings),
@@ -433,7 +448,7 @@ async def validate_edi(
     return templates.TemplateResponse(
         request, "partials/validation_results.html", {
             "result": result,
-            "retailer_label": retailer_label,
+            "retailer_label": retailer_display,
             "finding_counts": finding_counts,
             "edi_content": content,
             "retailer_value": detected.value,

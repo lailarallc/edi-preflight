@@ -28,10 +28,10 @@ class TestKeheBasicPO:
     def test_po_number(self):
         assert self.po.po_number == "KH9012345"
 
-    def test_ship_to_is_kehe_dc(self):
+    def test_ship_to_is_distributor_b_dc(self):
         st = self.po.ship_to
         assert st is not None
-        assert "KEHE" in st.entity_name
+        assert "DISTRIBUTOR B" in st.entity_name
 
     def test_line_item_count(self):
         assert len(self.po.line_items) == 3

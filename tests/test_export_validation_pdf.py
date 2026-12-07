@@ -105,3 +105,32 @@ class TestValidationPdfMissingSegment:
     def test_larger_than_clean(self):
         clean = _load_validate_export("856_clean.edi")
         assert len(self.pdf) > len(clean)
+
+
+class TestValidationPdfLabelsAssumedFees:
+    """The PDF prints the same assumed fees as the page, so it carries the same
+    model-assumption note and table headings (owner ruling 2026-12-06)."""
+
+    def _chargeback_text(self):
+        from src.export_validation_pdf import _build_chargeback_table
+
+        raw = (SAMPLES / "856_bad_dtm.edi").read_text()
+        result = validate_856_walmart(validate_856(parse_envelope(tokenize(raw))))
+        parts = []
+        for el in _build_chargeback_table(result):
+            if hasattr(el, "text"):
+                parts.append(el.text)
+            for row in getattr(el, "_cellvalues", []):
+                parts.extend(str(c.text if hasattr(c, "text") else c) for c in row)
+        return " ".join(parts)
+
+    def test_chargeback_table_says_fees_are_model_assumptions(self):
+        text = self._chargeback_text()
+        assert "Every fee here is a model assumption." in text
+        assert "not the retailer's published fee schedule" in text
+        assert "Assumed fee" in text
+
+    def test_subtotal_row_has_no_long_dash(self):
+        text = self._chargeback_text()
+        assert "Subtotal: 1× per case" in text
+        assert "Subtotal —" not in text

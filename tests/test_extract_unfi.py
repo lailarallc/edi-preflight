@@ -27,10 +27,10 @@ class TestUnfiBasicPO:
     def test_po_type(self):
         assert self.po.po_type == "NE"
 
-    def test_ship_to_is_unfi_dc(self):
+    def test_ship_to_is_distributor_a_dc(self):
         st = self.po.ship_to
         assert st is not None
-        assert "UNFI" in st.entity_name
+        assert "DISTRIBUTOR A" in st.entity_name
         assert "PROVIDENCE" in st.entity_name
 
     def test_line_item_count(self):

@@ -1,5 +1,8 @@
 """Endpoint tests for the FastAPI application."""
 
+import csv
+import io
+import re
 from pathlib import Path
 
 import pytest
@@ -88,6 +91,111 @@ class TestValidate856:
         r = client.post("/validate", data={"edi_text": edi, "retailer": "walmart"})
         assert r.status_code == 200
         assert "finding" in r.text.lower() or "Finding" in r.text
+
+    def test_chargeback_tile_labels_the_per_case_fee_as_a_model_assumption(self):
+        edi = _read_sample("walmart", "856_bad_dtm.edi")
+        r = client.post("/validate", data={"edi_text": edi, "retailer": "walmart"})
+        assert r.status_code == 200
+        assert "Model assumption: $1.00 per affected case" in r.text
+
+    def test_chargeback_tile_says_rates_are_not_the_published_schedule(self):
+        edi = _read_sample("walmart", "856_bad_dtm.edi")
+        r = client.post("/validate", data={"edi_text": edi, "retailer": "walmart"})
+        assert "Assumed rates, not the retailer&rsquo;s published fee schedule." in r.text
+
+    def test_chargeback_tile_label_has_no_long_dash(self):
+        edi = _read_sample("walmart", "856_bad_dtm.edi")
+        r = client.post("/validate", data={"edi_text": edi, "retailer": "walmart"})
+        assert "Est. Chargebacks: 1 &times; per case" in r.text
+        assert "Est. Chargebacks —" not in r.text
+
+
+# Every sample that produces an assumed chargeback dollar, per retailer, with the
+# display label that must replace the real name on the results page.
+# KeHE has no fee-bearing sample, so its row runs the Walmart bad-DTM file
+# (an SSCC-18 defect) under the KeHE ruleset.
+_FEE_SAMPLES = [
+    ("walmart", "walmart", "856_bad_dtm.edi", "National mass retailer"),
+    ("amazon", "amazon", "856_missing_sscc18.edi", "Online retailer"),
+    ("unfi", "unfi", "856_missing_catch_weight.edi", "Distributor A"),
+    ("kehe", "walmart", "856_bad_dtm.edi", "Distributor B"),
+    ("costco", "costco", "856_missing_segments.edi", "Club retailer"),
+]
+_REAL_NAMES = ["Walmart", "Amazon", "UNFI", "KeHE", "Costco"]
+_REAL_NAME_PATTERN = re.compile("|".join(_REAL_NAMES), re.IGNORECASE)
+_SAMPLE_850S = sorted(SAMPLES.glob("*/850_*.edi"))
+
+
+def _real_names_in(text: str) -> list[str]:
+    """Real retailer names in any letter case (sample N1 names are capitals)."""
+    return sorted(set(m.group(0) for m in _REAL_NAME_PATTERN.finditer(text)))
+
+
+def _visible_results_text(html: str) -> str:
+    """Results HTML minus attribute values (mailto href, hidden inputs), which
+    are not displayed beside the dollar figures."""
+    return re.sub(r'="[^"]*"', '=""', html)
+
+
+class TestNoRealRetailerNameBesideAssumedDollars:
+    @pytest.mark.parametrize("retailer,sample_dir,filename,label", _FEE_SAMPLES)
+    def test_results_page_shows_label_not_real_name(self, retailer, sample_dir, filename, label):
+        edi = _read_sample(sample_dir, filename)
+        r = client.post("/validate", data={"edi_text": edi, "retailer": retailer})
+        assert r.status_code == 200
+        assert "Model assumption:" in r.text, f"{retailer}: expected an assumed fee"
+        visible = _visible_results_text(r.text)
+        assert label in visible
+        assert _real_names_in(visible) == [], f"{retailer}: real name on the results page"
+
+    def test_850_results_page_shows_label_not_real_name(self):
+        edi = _read_sample("walmart", "850_with_allowances.edi")
+        r = client.post("/parse", data={"edi_text": edi})
+        assert r.status_code == 200
+        visible = _visible_results_text(r.text)
+        assert ">National mass retailer<" in visible
+        assert _real_names_in(visible) == []
+
+    @pytest.mark.parametrize("path", _SAMPLE_850S, ids=lambda p: f"{p.parent.name}/{p.name}")
+    def test_every_850_sample_page_has_no_real_name_in_any_case(self, path):
+        r = client.post("/parse", data={"edi_text": path.read_text()})
+        assert r.status_code == 200
+        assert _real_names_in(_visible_results_text(r.text)) == []
+
+    def test_850_csv_export_uses_the_display_label(self):
+        edi = _read_sample("walmart", "850_with_allowances.edi")
+        r = client.post("/export/csv", data={"edi_text": edi})
+        assert r.status_code == 200
+        rows = list(csv.reader(io.StringIO(r.text)))
+        assert rows[0][1] == "Retailer"
+        assert rows[1:] and all(row[1] == "National mass retailer" for row in rows[1:])
+
+    def test_850_pdf_export_receives_the_display_label(self, monkeypatch):
+        # PDF text is font-subset encoded; capture the label handed to the exporter.
+        seen = {}
+
+        def _capture(po, retailer_label):
+            seen["label"] = retailer_label
+            return b"%PDF-"
+
+        monkeypatch.setattr("src.main.export_850_pdf", _capture)
+        edi = _read_sample("walmart", "850_with_allowances.edi")
+        client.post("/export/pdf", data={"edi_text": edi})
+        assert seen["label"] == "National mass retailer"
+
+    def test_validation_pdf_receives_the_display_label(self, monkeypatch):
+        # The PDF's text is font-subset encoded, so capture the label the
+        # endpoint hands the exporter instead of parsing the PDF bytes.
+        seen = {}
+
+        def _capture(result, retailer_label):
+            seen["label"] = retailer_label
+            return b"%PDF-"
+
+        monkeypatch.setattr("src.main.export_validation_pdf", _capture)
+        edi = _read_sample("walmart", "856_bad_dtm.edi")
+        client.post("/export/validation-pdf", data={"edi_text": edi, "retailer": "walmart"})
+        assert seen["label"] == "National mass retailer"
 
     def test_validate_empty_input(self):
         r = client.post("/validate", data={"edi_text": "", "retailer": "auto"})

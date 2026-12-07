@@ -1,7 +1,7 @@
 """Amazon-specific 856 ASN validation (layer 3).
 
 Amazon Vendor Central compliance checks. Uses standard S→O→T→P→I
-hierarchy with Amazon's chargeback fee schedule.
+hierarchy with assumed per-unit chargeback fees.
 """
 
 from __future__ import annotations
@@ -9,6 +9,8 @@ from __future__ import annotations
 from src.validate_856 import ValidationResult
 from src.validate_856_common import RetailerConfig, run_retailer_checks
 
+# Fees are model assumptions: assumed per-unit rates, not the retailer's
+# published fee schedule. No source is cited for them (owner ruling 2026-12-06).
 _FEES = {
     "missing_sscc18": {"fee": 50.00, "per": "case"},
     "invalid_sscc18_format": {"fee": 50.00, "per": "case"},

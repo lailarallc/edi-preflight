@@ -51,7 +51,7 @@ def _build_header(result: ValidationResult, retailer_label: str) -> list:
     title_style.fontSize = 16
     title_style.spaceAfter = 4
     elements.append(Paragraph(
-        f"{retailer_label} — 856 ASN Validation Report",
+        f"{retailer_label}: 856 ASN Validation Report",
         title_style,
     ))
 
@@ -99,11 +99,12 @@ def _build_header(result: ValidationResult, retailer_label: str) -> list:
             fee_part = (
                 " &nbsp;&nbsp;|&nbsp;&nbsp; Est. Chargebacks: <b>"
                 + "; ".join(parts)
-                + "</b>"
+                + "</b> (model assumption: assumed rates, not the retailer's"
+                " published fee schedule)"
             )
 
         elements.append(Paragraph(
-            f"<b>{severity.label.upper()}</b> — {count} finding{'s' if count != 1 else ''} detected.{fee_part}",
+            f"<b>{severity.label.upper()}</b>: {count} finding{'s' if count != 1 else ''} detected.{fee_part}",
             verdict_style,
         ))
 
@@ -130,7 +131,7 @@ def _build_findings_section(
     elements.append(Paragraph(layer_description, desc_style))
     elements.append(Spacer(1, 6))
 
-    header = ["Severity", "Segment", "Finding", "Fee"]
+    header = ["Severity", "Segment", "Finding", "Assumed fee"]
     data = [header]
 
     small = _STYLES["Normal"].clone("finding_cell")
@@ -199,7 +200,7 @@ def _build_chargeback_table(result: ValidationResult) -> list:
     section_title.fontSize = 12
     elements.append(Paragraph("Chargeback Estimate", section_title))
 
-    header = ["Rule", "Severity", "Fee", "Per"]
+    header = ["Rule", "Severity", "Assumed fee", "Per"]
     data = [header]
 
     small = _STYLES["Normal"].clone("cb_cell")
@@ -224,7 +225,7 @@ def _build_chargeback_table(result: ValidationResult) -> list:
     subtotal_start = len(data)
     for g in breakdown:
         data.append([
-            f"Subtotal — {g['count']}× per {g['fee_per']}",
+            f"Subtotal: {g['count']}× per {g['fee_per']}",
             "",
             format_currency(g["subtotal"]),
             g["fee_per"],
@@ -257,6 +258,11 @@ def _build_chargeback_table(result: ValidationResult) -> list:
     note_style = _STYLES["Normal"].clone("cb_note")
     note_style.fontSize = 7
     note_style.textColor = colors.HexColor("#666666")
+    elements.append(Paragraph(
+        "Every fee here is a model assumption. Assumed rates, not the "
+        "retailer's published fee schedule.",
+        note_style,
+    ))
     elements.append(Paragraph(
         "Fees are quoted per differing units ($/load, $/case, $/item) and are "
         "not summed into a single figure — each subtotal is the fee times the "
@@ -313,7 +319,7 @@ def export_validation_pdf(
     # Layer 3: Retailer-Specific
     elements.extend(_build_findings_section(
         result.retailer_findings,
-        f"Layer 3: {retailer_label}-Specific",
+        f"Layer 3: Retailer-Specific ({retailer_label})",
         "Retailer compliance rules, OTIF requirements, and chargeback triggers.",
     ))
 

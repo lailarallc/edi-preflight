@@ -44,7 +44,7 @@ class TestBasicPO:
     def test_ship_to(self):
         st = self.po.ship_to
         assert st is not None
-        assert st.entity_name == "WALMART DC 6025"
+        assert st.entity_name == "NATIONAL MASS RETAILER DC 6025"
         assert st.id_code == "0006025"
         assert st.city == "BENTONVILLE"
         assert st.state == "AR"
@@ -52,7 +52,7 @@ class TestBasicPO:
     def test_bill_to(self):
         bt = self.po.bill_to
         assert bt is not None
-        assert bt.entity_name == "WALMART ACCOUNTS PAYABLE"
+        assert bt.entity_name == "NATIONAL MASS RETAILER ACCOUNTS PAYABLE"
 
     def test_line_item_count(self):
         assert len(self.po.line_items) == 3

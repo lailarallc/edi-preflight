@@ -64,7 +64,18 @@ Each entry:
 
 ## Writing & Voice
 
-[Voice, style, terminology decisions specific to this project]
+### 2026-12-06 — Label per-unit chargeback fees on the results tile as model assumptions
+- **Decision:** Each "Est. Chargebacks" tile carries a line "Model assumption: $X per affected <unit>".
+- **Why:** The fee is a hard-coded per-unit rate in each `validate_856_<retailer>.py` `_FEES` table, not computed from the user's data. The demo's $1.00 is `invalid_sscc18_format` in `validate_856_walmart.py`. The reader should see that the dollar figure is rate x count, and that the rate is assumed.
+- **Scope:** `src/templates/partials/validation_results.html` summary tiles. Values unchanged.
+- **Do not:** change a fee value as part of a labeling change.
+
+### 2026-12-06 — Every chargeback fee is an unsourced model assumption; no real retailer name beside one (owner ruling)
+- **Decision:** All per-unit fees in every `_FEES` table ($1, $25, $50, $75, $150) are labeled on the results page and in the validation PDF as model assumptions: "Assumed rates, not the retailer's published fee schedule." Wherever those dollars appear, the retailer is shown by display label: National mass retailer (Walmart), Online retailer (Amazon), Distributor A (UNFI), Distributor B (KeHE), Club retailer (Costco).
+- **Why:** The fees have no linked source, so they cannot be presented as the retailer's fees, and a real retailer name may not sit beside an assumed dollar amount. The earlier "verified 2026-08" code comment in `validate_856_walmart.py` named no URL and is replaced.
+- **Scope:** `validation_results.html` (badge, tile, per-finding fee, Layer 3 heading, chargeback table and notes), `export_validation_pdf.py` (title, verdict line, tables, notes), finding messages in `validate_856_common.py` ("this retailer"), `_RETAILER_DISPLAY_LABELS` in `main.py`. Real names remain in the retailer selector, the sample buttons, file and module names, rule YAML, the results-CTA mailto (no dollar figure), and `client_mode.py`.
+- **Extended (owner ruling 2026-12-07):** the 850 parse page and its CSV and PDF exports show PO dollar amounts, so the retailer badge, the CSV "Retailer" column and the PDF title use the same display labels. "Online retailer" stays for Amazon. The sample buttons and the results-CTA email link keep real names. Party names parsed from a user's document are shown as parsed; the repo's own 850 samples carry label names in their N1/N3 segments instead (e.g. "NATIONAL MASS RETAILER RDC 7033"), and ISA/GS IDs keep the real names because retailer detection reads them. The no-real-name tests match case-insensitively over every 850 sample page.
+- **Do not:** show a real retailer name in any sentence, heading, table or tile that carries a fee or chargeback dollar; call a fee "verified" or "published" without a source opened that day and cited with its date.
 
 ---
 

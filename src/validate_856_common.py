@@ -86,7 +86,7 @@ def check_hl_hierarchy(result: ValidationResult, config: RetailerConfig) -> None
                 rule_id="unknown_hl_level",
                 severity=Severity.BLOCKS_TRANSMISSION,
                 layer="retailer",
-                message=f"HL loop {node.hl_id} has unknown level code '{node.level_code}' — {config.name} expects S, O, T, P, or I.",
+                message=f"HL loop {node.hl_id} has unknown level code '{node.level_code}'; this retailer expects S, O, T, P, or I.",
                 segment_id="HL",
                 location=f"HL loop {node.hl_id}",
             ))
@@ -102,7 +102,7 @@ def check_hl_hierarchy(result: ValidationResult, config: RetailerConfig) -> None
                         rule_id="wrong_hl_hierarchy",
                         severity=Severity.BLOCKS_TRANSMISSION,
                         layer="retailer",
-                        message=f"HL loop {child.hl_id} (level '{child.level_code}') is a child of HL loop {node.hl_id} (level '{node.level_code}') — expected child level '{expected}' per {config.name} S→O→T→P→I hierarchy.",
+                        message=f"HL loop {child.hl_id} (level '{child.level_code}') is a child of HL loop {node.hl_id} (level '{node.level_code}'); expected child level '{expected}' per this retailer's S→O→T→P→I hierarchy.",
                         segment_id="HL",
                         location=f"HL loop {child.hl_id}",
                         fee=fee_info["fee"],
@@ -300,7 +300,7 @@ def check_bsn_purpose(result: ValidationResult, config: RetailerConfig) -> None:
             rule_id="retailer_bsn_purpose_not_accepted",
             severity=Severity.BLOCKS_TRANSMISSION,
             layer="retailer",
-            message=f"BSN01 purpose code '{purpose}' is not accepted by {config.name} — allowed: {allowed}.",
+            message=f"BSN01 purpose code '{purpose}' is not accepted by this retailer; allowed: {allowed}.",
             segment_id="BSN",
             element_id="BSN01",
         ))

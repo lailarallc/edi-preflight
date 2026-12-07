@@ -12,7 +12,7 @@
 
     <section class="po-header">
         <div class="header-top">
-            <span class="retailer-badge">{{ po.retailer.value | title }}</span>
+            <span class="retailer-badge">{{ retailer_label }}</span>
             <h2>PO #{{ po.po_number }}</h2>
         </div>
         <dl class="po-meta">
@@ -71,7 +71,7 @@
         <div class="address-grid">
             {% for addr in po.addresses %}
             <div class="address-card">
-                <h4>{{ addr.entity_code }}{% if addr.entity_code == "ST" %} — Ship To{% elif addr.entity_code == "BT" %} — Bill To{% elif addr.entity_code == "VN" %} — Vendor{% elif addr.entity_code == "SU" %} — Supplier{% endif %}</h4>
+                <h4>{{ addr.entity_code }}{% if addr.entity_code == "ST" %}: Ship To{% elif addr.entity_code == "BT" %}: Bill To{% elif addr.entity_code == "VN" %}: Vendor{% elif addr.entity_code == "SU" %}: Supplier{% endif %}</h4>
                 <p class="address-name">{{ addr.entity_name }}</p>
                 {% if addr.street %}<p>{{ addr.street }}</p>{% endif %}
                 {% if addr.city %}<p>{{ addr.city }}{% if addr.state %}, {{ addr.state }}{% endif %} {{ addr.zip_code }}</p>{% endif %}
