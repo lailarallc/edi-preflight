@@ -114,3 +114,15 @@ quarto" or "scope, scrollytelling, decoration"]
 **Status:** Resolved (process learning). Also surfaced a real gap: static assets have no cache-busting/versioning, so returning users get stale CSS/JS after a deploy — tracked in HANDOFF Next.
 
 **Tags:** verification, browser-cache, static-assets, preview, false-negative
+
+### 2026-12-07 — No-real-names test missed uppercase retailer names
+
+**Attempted:** Assert that no real retailer name appears in the results page text.
+
+**Why it didn't work:** The check matched mixed case only, so N1 names read from samples ("WALMART RDC 7033") passed beside PO dollar amounts.
+
+**What we tried instead:** Made the check case-insensitive and ran it on all 11 sample 850 pages; renamed 18 sample names to display labels.
+
+**Status:** Resolved
+
+**Tags:** retailer names, labels, test, case-insensitive, samples, 850

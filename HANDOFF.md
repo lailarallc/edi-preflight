@@ -9,6 +9,16 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-07 16:47 (wrap): Prompt B wording and display fixes
+
+**Started from:** Prompt B, job 3: the sample showed "$1.00 est. chargebacks, 1 x per case" with no stated basis.
+
+**Did:** PR #6 (`pb/wording`). The $1.00 is an assumed per-case fee hard-coded in `validate_856_walmart.py`, never sourced ("verified 2026-08" with no URL). Every fee ($1, $25, $50, $75, $150) is now labelled "Model assumption" with "Assumed rates, not the retailer's published fee schedule" on the page and in the PDF; code comments no longer claim verification. Display labels replace real retailer names wherever a fee or a PO amount shows (856 and 850 pages, CSV, PDF); Amazon = "Online retailer" (owner kept it). Renamed real names in all 11 sample 850 N1/address segments (e.g. NATIONAL MASS RETAILER RDC 7033). The no-real-names test is now case-insensitive and covers every 850 sample. Long dashes fixed in the tile, subtotals, PDF title and the "ST: Ship To" headings.
+
+**State:** PR #6 open, not merged; 361 tests pass; CI test, client-mode, drift x2 pass. Sample buttons, email link, sample file names and ISA/GS sender IDs keep real names (owner ruling; not shown beside dollars).
+
+**Next:** Owner merges PR #6. Open: the chargeback note "Fees are quoted per differing units ... each subtotal is" still has a long dash; the Costco module docstring has an unsourced "highest chargebacks" claim (code only); `client_mode.py` still reports the real retailer name. Remove worktree `edi-preflight-pb-wording` after merge.
+
 ## 2026-07-30 16:10 — /wrap
 
 **Started from:** Clean deployed portfolio piece, 312 tests, no active arc (from the 2026-07-18 handoff).
