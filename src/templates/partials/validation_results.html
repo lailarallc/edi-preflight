@@ -62,8 +62,8 @@
             {% for group in result.fee_breakdown %}
             <div class="summary-stat">
                 <span class="stat-number stat-fee">{{ group.subtotal | currency }}</span>
-                <span class="stat-label">Est. Chargebacks — {{ group.count }} &times; per {{ group.fee_per }}</span>
-                <span class="stat-label">Model assumption: {{ (group.subtotal / group.count) | currency }} per affected {{ group.fee_per }}</span>
+                <span class="stat-label">Est. Chargebacks: {{ group.count }} &times; per {{ group.fee_per }}</span>
+                <span class="stat-label">Model assumption: {{ (group.subtotal / group.count) | currency }} per affected {{ group.fee_per }}. Assumed rates, not the retailer&rsquo;s published fee schedule.</span>
             </div>
             {% endfor %}
         </div>
@@ -102,7 +102,7 @@
                 <div class="finding-header">
                     <span class="badge badge-severity-{{ f.severity.value }}">{{ f.severity.label }}</span>
                     {% if f.segment_id %}<span class="finding-segment">{{ f.segment_id }}{% if f.element_id %} &rsaquo; {{ f.element_id }}{% endif %}</span>{% endif %}
-                    {% if f.has_fee %}<span class="finding-fee">{{ f.fee | currency }}/{{ f.fee_per }}</span>{% endif %}
+                    {% if f.has_fee %}<span class="finding-fee">{{ f.fee | currency }}/{{ f.fee_per }} (model assumption)</span>{% endif %}
                 </div>
                 <p class="finding-message">{{ f.message }}</p>
                 {% if f.location %}<p class="finding-location">{{ f.location }}</p>{% endif %}
@@ -122,7 +122,7 @@
                 <div class="finding-header">
                     <span class="badge badge-severity-{{ f.severity.value }}">{{ f.severity.label }}</span>
                     {% if f.segment_id %}<span class="finding-segment">{{ f.segment_id }}{% if f.element_id %} &rsaquo; {{ f.element_id }}{% endif %}</span>{% endif %}
-                    {% if f.has_fee %}<span class="finding-fee">{{ f.fee | currency }}/{{ f.fee_per }}</span>{% endif %}
+                    {% if f.has_fee %}<span class="finding-fee">{{ f.fee | currency }}/{{ f.fee_per }} (model assumption)</span>{% endif %}
                 </div>
                 <p class="finding-message">{{ f.message }}</p>
                 {% if f.location %}<p class="finding-location">{{ f.location }}</p>{% endif %}
@@ -134,7 +134,7 @@
 
     {% if result.retailer_findings %}
     <section>
-        <h3>Layer 3: {{ retailer_label }}-Specific</h3>
+        <h3>Layer 3: Retailer-Specific ({{ retailer_label }})</h3>
         <p class="layer-description">Retailer compliance rules, OTIF requirements, and chargeback triggers.</p>
         <div class="findings-list">
             {% for f in sorted if f.layer == 'retailer' %}
@@ -142,7 +142,7 @@
                 <div class="finding-header">
                     <span class="badge badge-severity-{{ f.severity.value }}">{{ f.severity.label }}</span>
                     {% if f.segment_id %}<span class="finding-segment">{{ f.segment_id }}{% if f.element_id %} &rsaquo; {{ f.element_id }}{% endif %}</span>{% endif %}
-                    {% if f.has_fee %}<span class="finding-fee">{{ f.fee | currency }}/{{ f.fee_per }}</span>{% endif %}
+                    {% if f.has_fee %}<span class="finding-fee">{{ f.fee | currency }}/{{ f.fee_per }} (model assumption)</span>{% endif %}
                 </div>
                 <p class="finding-message">{{ f.message }}</p>
                 {% if f.location %}<p class="finding-location">{{ f.location }}</p>{% endif %}
@@ -160,7 +160,7 @@
                 <tr>
                     <th scope="col">Rule</th>
                     <th scope="col">Severity</th>
-                    <th scope="col" class="num">Fee</th>
+                    <th scope="col" class="num">Assumed fee</th>
                     <th scope="col">Per</th>
                 </tr>
             </thead>
@@ -177,13 +177,14 @@
             <tfoot>
                 {% for group in result.fee_breakdown %}
                 <tr>
-                    <td colspan="2"><strong>Subtotal — {{ group.count }} &times; per {{ group.fee_per }}</strong></td>
+                    <td colspan="2"><strong>Subtotal: {{ group.count }} &times; per {{ group.fee_per }}</strong></td>
                     <td class="num"><strong>{{ group.subtotal | currency }}</strong></td>
                     <td>{{ group.fee_per }}</td>
                 </tr>
                 {% endfor %}
             </tfoot>
         </table>
+        <p class="chargeback-note">Every fee here is a model assumption. Assumed rates, not the retailer&rsquo;s published fee schedule.</p>
         <p class="chargeback-note">Fees are quoted per differing units ($/load, $/case, $/item) and are not summed into a single figure — each subtotal is the fee times the affected units of that type.</p>
     </section>
     {% endif %}

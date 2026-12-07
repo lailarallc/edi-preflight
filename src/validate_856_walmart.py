@@ -1,7 +1,7 @@
 """Walmart-specific 856 ASN validation (layer 3).
 
-Uses the shared retailer validation framework with Walmart's
-chargeback fee schedule and strict S→O→T→P→I hierarchy.
+Uses the shared retailer validation framework with assumed per-unit
+chargeback fees and strict S→O→T→P→I hierarchy.
 """
 
 from __future__ import annotations
@@ -9,17 +9,14 @@ from __future__ import annotations
 from src.validate_856 import ValidationResult
 from src.validate_856_common import RetailerConfig, run_retailer_checks, validate_sscc18
 
-# Fees follow Walmart's documented SQEP schedule (verified 2026-08 against
-# SPS Commerce/SupplierWiki and Harvest Group summaries):
-#   - ASN defects (missing / late / not downloaded): flat $25 per PO.
-#   - Labeling/barcode defects: $1 per case manual-inspection charge. Walmart
-#     also bills a $200 administrative fee per defect event, which this
-#     per-unit fee model does not represent — per-case subtotals are a floor,
-#     not the full exposure.
-#   - Catch-weight data errors surface as PO-accuracy defects: $1 per case
-#     impacted (+ the same $200 admin fee, not modeled).
-#   - The larger real exposure on a late/missing ASN is OTIF: 3% of COGS on
-#     cases scored late, billed under a separate program and not modeled here.
+# Fees are model assumptions: assumed per-unit rates, not the retailer's
+# published fee schedule. No source is cited for them (owner ruling
+# 2026-12-06); the page and PDF label them as assumptions. The model:
+#   - ASN defects (missing / late): flat $25 per PO.
+#   - Labeling/barcode defects: $1 per case.
+#   - Catch-weight data errors: $1 per affected item.
+# Not modeled: any per-event administrative fee or OTIF program fine, so a
+# per-unit subtotal is not the full exposure.
 _FEES = {
     "missing_asn": {"fee": 25.00, "per": "PO"},
     "late_asn": {"fee": 25.00, "per": "PO"},
