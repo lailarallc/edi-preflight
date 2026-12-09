@@ -12,13 +12,12 @@ Two modes: (A) parse inbound 850 Purchase Orders into structured data
 with CSV/PDF export, (B) validate outbound 856 ASNs against
 retailer-specific specs (Walmart MVP) with severity-tagged findings and
 chargeback-dollar attribution. Targets the segment stuck between manual
-processes and expensive VAN platforms. Lead-gen tool paired with an EDI
-Health Audit fixed-fee engagement.
+processes and expensive VAN platforms. A free worked example. No offer or price is attached to it.
 
 **Business question this project answers:** Can a free, ungated web tool
 that solves both sides of the manual-EDI problem (inbound keying +
-outbound spec violations) generate qualified leads for a $15K–$25K EDI
-Health Audit engagement?
+outbound spec violations) show the method clearly enough for a stranger
+to check it?
 
 Tier: Medium
 

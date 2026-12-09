@@ -59,9 +59,9 @@ flyctl deploy
 
 Live at [edi.lailarallc.com](https://edi.lailarallc.com).
 
-## Client engagement use
+## Local use
 
-For paid engagements the tool runs fully local against a client's own EDI files — nothing is uploaded, stored, or deployed. Point it at a single file or a directory:
+The tool also runs fully local against your own EDI files — nothing is uploaded, stored, or deployed. Point it at a single file or a directory:
 
 ```
 pip install -e ../engagement-template/lib   # shared engagement scaffold
