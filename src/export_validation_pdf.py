@@ -80,7 +80,7 @@ def _build_header(result: ValidationResult, retailer_label: str) -> list:
         pass_style.textColor = colors.HexColor("#0e6e5a")
         pass_style.fontSize = 11
         elements.append(Paragraph(
-            "<b>PASS</b> — No issues found across all validation layers.",
+            "<b>PASS</b>: No issues found across all validation layers.",
             pass_style,
         ))
     else:
@@ -265,7 +265,7 @@ def _build_chargeback_table(result: ValidationResult) -> list:
     ))
     elements.append(Paragraph(
         "Fees are quoted per differing units ($/load, $/case, $/item) and are "
-        "not summed into a single figure — each subtotal is the fee times the "
+        "not summed into a single figure. Each subtotal is the fee times the "
         "affected units of that type.",
         note_style,
     ))
@@ -287,7 +287,7 @@ def export_validation_pdf(
     buf = io.BytesIO()
 
     shipment_id = result.bsn_data.get("shipment_id", "")
-    title = f"856 Validation — {shipment_id}" if shipment_id else "856 Validation Report"
+    title = f"856 Validation: {shipment_id}" if shipment_id else "856 Validation Report"
 
     doc = SimpleDocTemplate(
         buf,

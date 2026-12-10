@@ -89,14 +89,14 @@ def detect_delimiters(raw: str) -> Delimiters:
     if isa_pos == -1:
         hint = _detect_input_format(raw)
         raise TokenizeError(
-            "No ISA segment found — this doesn't look like an EDI X12 document.",
+            "No ISA segment found. This doesn't look like an EDI X12 document.",
             hint=hint,
         )
 
     text_from_isa = raw[isa_pos:]
     if len(text_from_isa) < 106:
         raise TokenizeError(
-            "ISA segment is too short — the document appears truncated.",
+            "ISA segment is too short. The document appears truncated.",
             hint=f"Expected at least 106 characters from ISA, got {len(text_from_isa)}. "
             "The document may be incomplete.",
         )
@@ -108,7 +108,7 @@ def detect_delimiters(raw: str) -> Delimiters:
 
     if element_sep == sub_element_sep or element_sep == segment_term or sub_element_sep == segment_term:
         raise TokenizeError(
-            "Delimiter conflict — element separator, sub-element separator, and "
+            "Delimiter conflict: element separator, sub-element separator, and "
             "segment terminator must all be different characters.",
             hint=f"Detected: element='{element_sep}', sub-element='{sub_element_sep}', "
             f"segment='{segment_term}'.",
@@ -148,7 +148,7 @@ def tokenize(raw: str) -> TokenizeResult:
     raw = raw.strip()
     if not raw:
         raise TokenizeError(
-            "Empty input — nothing to parse.",
+            "Empty input: nothing to parse.",
             hint="Paste or upload an EDI document to get started.",
         )
 
@@ -163,7 +163,7 @@ def tokenize(raw: str) -> TokenizeResult:
 
     if not raw_segments:
         raise TokenizeError(
-            "No segments found after splitting — the document may use an "
+            "No segments found after splitting. The document may use an "
             "unexpected format.",
         )
 
