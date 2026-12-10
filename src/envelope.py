@@ -171,7 +171,7 @@ def parse_envelope(result: TokenizeResult) -> Envelope:
     iea_segments = [s for s in segments if s.segment_id == "IEA"]
     if not iea_segments:
         raise EnvelopeError(
-            "No IEA segment found — the interchange envelope is not closed.",
+            "No IEA segment found. The interchange envelope is not closed.",
             hint="The document may be truncated. Check that the complete "
             "document was pasted.",
         )

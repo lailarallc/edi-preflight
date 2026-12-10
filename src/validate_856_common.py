@@ -53,7 +53,7 @@ def validate_sscc18(value: str) -> str | None:
     """Validate SSCC-18 format. Returns error message or None if valid."""
     digits = value.strip()
     if len(digits) != 18:
-        return f"SSCC-18 '{digits}' is {len(digits)} digits — must be exactly 18."
+        return f"SSCC-18 '{digits}' is {len(digits)} digits, must be exactly 18."
     if not digits.isdigit():
         return f"SSCC-18 '{digits}' contains non-numeric characters."
 
@@ -113,7 +113,7 @@ def check_hl_hierarchy(result: ValidationResult, config: RetailerConfig) -> None
                         rule_id="wrong_hl_hierarchy",
                         severity=Severity.BLOCKS_TRANSMISSION,
                         layer="retailer",
-                        message=f"HL loop {child.hl_id} (level '{child.level_code}') is a child of HL loop {node.hl_id} (level '{node.level_code}') — item level should not have children.",
+                        message=f"HL loop {child.hl_id} (level '{child.level_code}') is a child of HL loop {node.hl_id} (level '{node.level_code}'). Item level should not have children.",
                         segment_id="HL",
                         location=f"HL loop {child.hl_id}",
                         fee=fee_info["fee"],

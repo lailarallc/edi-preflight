@@ -214,7 +214,7 @@ def _validate_structural(envelope: Envelope, result: ValidationResult) -> None:
             rule_id="no_transaction_set",
             severity=Severity.BLOCKS_TRANSMISSION,
             layer="structural",
-            message="No transaction set found — expected at least one ST/SE pair.",
+            message="No transaction set found. Expected at least one ST/SE pair.",
         ))
         return
 
@@ -237,7 +237,7 @@ def _validate_structural(envelope: Envelope, result: ValidationResult) -> None:
                 rule_id="wrong_gs_functional_id",
                 severity=Severity.BLOCKS_TRANSMISSION,
                 layer="structural",
-                message=f"GS01 functional identifier is '{gs.functional_id}' — expected 'SH' for ASN.",
+                message=f"GS01 functional identifier is '{gs.functional_id}'. Expected 'SH' for ASN.",
                 segment_id="GS",
                 element_id="GS01",
             ))
@@ -270,7 +270,7 @@ def _validate_structural(envelope: Envelope, result: ValidationResult) -> None:
             rule_id="no_hl_loops",
             severity=Severity.BLOCKS_TRANSMISSION,
             layer="structural",
-            message="No HL (Hierarchical Level) segments found — 856 requires at least a shipment-level HL.",
+            message="No HL (Hierarchical Level) segments found. 856 requires at least a shipment-level HL.",
             segment_id="HL",
         ))
         return
@@ -311,7 +311,7 @@ def _validate_structural(envelope: Envelope, result: ValidationResult) -> None:
             rule_id="no_shipment_hl",
             severity=Severity.BLOCKS_TRANSMISSION,
             layer="structural",
-            message="No shipment-level HL (code 'S') found — every 856 must have a shipment level.",
+            message="No shipment-level HL (code 'S') found. Every 856 must have a shipment level.",
             segment_id="HL",
         ))
 
@@ -395,7 +395,7 @@ def _validate_fields(envelope: Envelope, result: ValidationResult) -> None:
                 rule_id="invalid_bsn_purpose",
                 severity=Severity.BLOCKS_TRANSMISSION,
                 layer="field",
-                message=f"BSN01 purpose code '{purpose}' is not valid — expected 00 (Original), 01 (Cancellation), or 05 (Replace).",
+                message=f"BSN01 purpose code '{purpose}' is not valid. Expected 00 (Original), 01 (Cancellation), or 05 (Replace).",
                 segment_id="BSN",
                 element_id="BSN01",
             ))
@@ -471,7 +471,7 @@ def _validate_fields(envelope: Envelope, result: ValidationResult) -> None:
                     rule_id="invalid_man_qualifier",
                     severity=Severity.MAY_CAUSE_CHARGEBACK,
                     layer="field",
-                    message=f"MAN01 qualifier '{qualifier}' is not valid — expected GM (SSCC-18) or CP.",
+                    message=f"MAN01 qualifier '{qualifier}' is not valid. Expected GM (SSCC-18) or CP.",
                     segment_id="MAN",
                     element_id="MAN01",
                 ))

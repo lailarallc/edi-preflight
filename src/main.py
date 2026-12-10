@@ -409,7 +409,7 @@ async def validate_edi(
     # Prefilled mailto for the results CTA — summary metrics only. The document
     # itself is never transmitted; the user attaches it from their own mail
     # client, keeping the "documents are not stored" promise intact.
-    _subject = f"EDI validation — {retailer_label} 856 ASN"
+    _subject = f"EDI validation: {retailer_label} 856 ASN"
     _body = (
         "Hi Shawn,\r\n\r\n"
         f"I ran an 856 ASN through your EDI pre-flight for {retailer_label} "
