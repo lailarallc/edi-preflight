@@ -192,6 +192,12 @@ unless noted.
 
 ---
 
+## Backlog
+
+- 856 structural checks (`st_se_mismatch`, `se_count_mismatch`, `se_count_nonnumeric`) read only the first ST/SE pair in a file; later transaction sets in a multi-ST interchange go unchecked. (2026-12-11, from #9)
+
+---
+
 ## Out of scope for this arc
 
 - Cinderhaven 90-day case study and synthetic dataset
