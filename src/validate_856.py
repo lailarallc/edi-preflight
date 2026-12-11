@@ -331,9 +331,9 @@ def _validate_structural(envelope: Envelope, result: ValidationResult) -> None:
             severity=Severity.BLOCKS_TRANSMISSION,
             layer="structural",
             message=(
-                "Duplicate HL01 identifier(s) found — each HL loop must have a unique ID: "
+                "Duplicate HL01 identifier(s) found: "
                 + ", ".join(f"HL {i}" for i in dup_hl_ids)
-                + "."
+                + ". Each HL loop must have a unique ID."
             ),
             segment_id="HL",
             element_id="HL01",
