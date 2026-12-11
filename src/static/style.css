@@ -893,6 +893,50 @@ button[type="submit"]:focus-visible {
     .mode-tab { text-align: left; border-bottom: none; border-left: 2px solid transparent; margin-bottom: 0; margin-left: -2px; }
     .mode-tab.active { border-left-color: var(--ll-red-42); border-bottom-color: transparent; }
     .export-bar { flex-direction: column; gap: 8px; }
+
+    /* Chargeback table stacks each row as a block on phones: no sideways
+       scrolling, in a box or otherwise (owner rule, 2026-12-11). */
+    .chargeback-table { min-width: 0; }
+    .chargeback-table,
+    .chargeback-table tbody,
+    .chargeback-table tfoot,
+    .chargeback-table tr,
+    .chargeback-table td { display: block; width: 100%; }
+    .chargeback-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    .chargeback-table tr {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--ll-london-90);
+    }
+    .chargeback-table td,
+    .chargeback-table tfoot td {
+        border: none;
+        padding: 4px 12px;
+    }
+    .chargeback-table td[data-label] {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        text-align: right;
+    }
+    .chargeback-table td[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        text-align: left;
+        font-weight: 600;
+        color: var(--ll-london-35);
+    }
+    .chargeback-table tfoot tr {
+        background: var(--ll-london-95);
+        border-top: 2px solid var(--ll-london-85);
+    }
 }
 
 /* ── Print ─────────────────────────────────────────────────── */
