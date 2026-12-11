@@ -155,31 +155,32 @@
     {% if result.total_fees > 0 %}
     <section class="chargeback-summary">
         <h3>Chargeback Estimate</h3>
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Rule</th>
-                    <th scope="col">Severity</th>
-                    <th scope="col" class="num">Assumed fee</th>
-                    <th scope="col">Per</th>
+        {# Roles keep table semantics when the mobile stylesheet stacks these rows as blocks. #}
+        <table class="data-table chargeback-table" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">Rule</th>
+                    <th scope="col" role="columnheader">Severity</th>
+                    <th scope="col" role="columnheader" class="num">Assumed fee</th>
+                    <th scope="col" role="columnheader">Per</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 {% for f in sorted if f.has_fee %}
-                <tr>
-                    <td>{{ f.message | truncate(80) }}</td>
-                    <td><span class="badge badge-sm badge-severity-{{ f.severity.value }}">{{ f.severity.label }}</span></td>
-                    <td class="num">{{ f.fee | currency }}</td>
-                    <td>{{ f.fee_per }}</td>
+                <tr role="row">
+                    <td role="cell">{{ f.message | truncate(80) }}</td>
+                    <td role="cell" data-label="Severity"><span class="badge badge-sm badge-severity-{{ f.severity.value }}">{{ f.severity.label }}</span></td>
+                    <td role="cell" data-label="Assumed fee" class="num">{{ f.fee | currency }}</td>
+                    <td role="cell" data-label="Per">{{ f.fee_per }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
-            <tfoot>
+            <tfoot role="rowgroup">
                 {% for group in result.fee_breakdown %}
-                <tr>
-                    <td colspan="2"><strong>Subtotal: {{ group.count }} &times; per {{ group.fee_per }}</strong></td>
-                    <td class="num"><strong>{{ group.subtotal | currency }}</strong></td>
-                    <td>{{ group.fee_per }}</td>
+                <tr role="row">
+                    <td role="cell" colspan="2"><strong>Subtotal: {{ group.count }} &times; per {{ group.fee_per }}</strong></td>
+                    <td role="cell" data-label="Subtotal" class="num"><strong>{{ group.subtotal | currency }}</strong></td>
+                    <td role="cell" data-label="Per">{{ group.fee_per }}</td>
                 </tr>
                 {% endfor %}
             </tfoot>
