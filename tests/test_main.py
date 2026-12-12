@@ -31,6 +31,16 @@ class TestIndex:
         assert "Outbound 856 Validator" in r.text
 
 
+class TestStylesheetVersion:
+    def test_link_carries_content_hash(self):
+        import hashlib
+
+        css = Path(__file__).parent.parent / "src" / "static" / "style.css"
+        digest = hashlib.sha256(css.read_bytes()).hexdigest()[:12]
+        r = client.get("/")
+        assert f'href="/static/style.css?v={digest}"' in r.text
+
+
 class TestSecurityHeaders:
     def test_csp_header_present(self):
         r = client.get("/")
