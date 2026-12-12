@@ -9,6 +9,7 @@ from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from src.asset_version import CSS_VERSION
 from src.envelope import EnvelopeError, Retailer, TransactionType, parse_envelope
 from src.export_csv import export_850_csv
 from src.export_pdf import export_850_pdf
@@ -99,6 +100,7 @@ _SAMPLES_DIR = _SRC_DIR.parent / "samples"
 templates.env.filters["edi_date"] = format_edi_date
 templates.env.filters["currency"] = format_currency
 templates.env.filters["qty"] = format_quantity
+templates.env.globals["css_version"] = CSS_VERSION
 
 
 @app.get("/", response_class=HTMLResponse)
