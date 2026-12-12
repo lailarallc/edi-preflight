@@ -46,18 +46,19 @@
     {% if po.dates %}
     <section>
         <h3>Key Dates</h3>
-        <table class="data-table compact">
-            <thead>
-                <tr>
-                    <th scope="col">Date Type</th>
-                    <th scope="col">Date</th>
+        {# Roles keep table semantics when the mobile stylesheet stacks these rows as blocks. #}
+        <table class="data-table compact" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">Date Type</th>
+                    <th scope="col" role="columnheader">Date</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 {% for d in po.dates %}
-                <tr>
-                    <td>{{ d.label }}</td>
-                    <td>{{ d.date | edi_date }}</td>
+                <tr role="row">
+                    <td role="cell">{{ d.label }}</td>
+                    <td role="cell" data-label="Date">{{ d.date | edi_date }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -85,38 +86,38 @@
     <section>
         <h3>Line Items ({{ po.line_items | length }})</h3>
         <div class="table-wrapper">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Line</th>
-                        <th scope="col">Description</th>
-                        <th scope="col" class="num">Qty</th>
-                        <th scope="col">UOM</th>
-                        <th scope="col" class="num">Unit Price</th>
-                        <th scope="col" class="num">Extended</th>
-                        <th scope="col">UPC</th>
-                        <th scope="col">Item #</th>
+            <table class="data-table" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">Line</th>
+                        <th scope="col" role="columnheader">Description</th>
+                        <th scope="col" role="columnheader" class="num">Qty</th>
+                        <th scope="col" role="columnheader">UOM</th>
+                        <th scope="col" role="columnheader" class="num">Unit Price</th>
+                        <th scope="col" role="columnheader" class="num">Extended</th>
+                        <th scope="col" role="columnheader">UPC</th>
+                        <th scope="col" role="columnheader">Item #</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     {% for item in po.line_items %}
-                    <tr>
-                        <td>{{ item.line_number }}</td>
-                        <td>
+                    <tr role="row">
+                        <td role="cell" data-label="Line">{{ item.line_number }}</td>
+                        <td role="cell">
                             {{ item.description }}
                             {% if item.is_catch_weight %}<span class="badge badge-warn">Catch Weight</span>{% endif %}
                         </td>
-                        <td class="num">{{ item.quantity | qty }}</td>
-                        <td>{{ item.unit_of_measure }}</td>
-                        <td class="num">{{ item.unit_price | currency }}</td>
-                        <td class="num">{{ (item.quantity * item.unit_price) | currency }}</td>
-                        <td class="mono">{{ item.upc }}</td>
-                        <td class="mono">{{ item.buyers_item_number or item.vendor_item_number }}</td>
+                        <td role="cell" data-label="Qty" class="num">{{ item.quantity | qty }}</td>
+                        <td role="cell" data-label="UOM">{{ item.unit_of_measure }}</td>
+                        <td role="cell" data-label="Unit Price" class="num">{{ item.unit_price | currency }}</td>
+                        <td role="cell" data-label="Extended" class="num">{{ (item.quantity * item.unit_price) | currency }}</td>
+                        <td role="cell" data-label="UPC" class="mono">{{ item.upc }}</td>
+                        <td role="cell" data-label="Item #" class="mono">{{ item.buyers_item_number or item.vendor_item_number }}</td>
                     </tr>
                     {% if item.is_catch_weight and item.weight %}
-                    <tr class="detail-row">
-                        <td></td>
-                        <td colspan="7">
+                    <tr class="detail-row" role="row">
+                        <td role="cell"></td>
+                        <td role="cell" colspan="7">
                             Weight: {{ item.weight }} {{ item.weight_unit }}
                             {% if item.pack_quantity %} · Pack: {{ item.pack_quantity }}{% if item.pack_size %}/{{ item.pack_size }}{% endif %}{% if item.pack_uom %} {{ item.pack_uom }}{% endif %}{% endif %}
                         </td>
@@ -124,9 +125,9 @@
                     {% endif %}
                     {% if item.allowances %}
                     {% for alw in item.allowances %}
-                    <tr class="detail-row">
-                        <td></td>
-                        <td colspan="7">
+                    <tr class="detail-row" role="row">
+                        <td role="cell"></td>
+                        <td role="cell" colspan="7">
                             {{ "Allowance" if alw.is_allowance else "Charge" }}: {{ alw.description or alw.code }}
                             {% if alw.amount %} · {{ alw.amount | currency }}{% endif %}
                             {% if alw.percent %} · {{ alw.percent }}%{% endif %}
@@ -143,24 +144,24 @@
     {% if po.header_allowances %}
     <section>
         <h3>Header Allowances &amp; Charges</h3>
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th scope="col">Type</th>
-                    <th scope="col">Code</th>
-                    <th scope="col">Description</th>
-                    <th scope="col" class="num">Amount</th>
-                    <th scope="col" class="num">Percent</th>
+        <table class="data-table" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">Type</th>
+                    <th scope="col" role="columnheader">Code</th>
+                    <th scope="col" role="columnheader">Description</th>
+                    <th scope="col" role="columnheader" class="num">Amount</th>
+                    <th scope="col" role="columnheader" class="num">Percent</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 {% for alw in po.header_allowances %}
-                <tr>
-                    <td>{{ "Allowance" if alw.is_allowance else "Charge" }}</td>
-                    <td class="mono">{{ alw.code }}</td>
-                    <td>{{ alw.description }}</td>
-                    <td class="num">{% if alw.amount %}{{ alw.amount | currency }}{% endif %}</td>
-                    <td class="num">{% if alw.percent %}{{ alw.percent }}%{% endif %}</td>
+                <tr role="row">
+                    <td role="cell">{{ "Allowance" if alw.is_allowance else "Charge" }}</td>
+                    <td role="cell" data-label="Code" class="mono">{{ alw.code }}</td>
+                    <td role="cell" data-label="Description">{{ alw.description }}</td>
+                    <td role="cell" data-label="Amount" class="num">{% if alw.amount %}{{ alw.amount | currency }}{% endif %}</td>
+                    <td role="cell" data-label="Percent" class="num">{% if alw.percent %}{{ alw.percent }}%{% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>
