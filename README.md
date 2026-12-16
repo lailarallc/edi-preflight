@@ -1,6 +1,6 @@
 # EDI Preflight
 
-[![CI](https://github.com/MsShawnP/edi-preflight/actions/workflows/ci.yml/badge.svg)](https://github.com/MsShawnP/edi-preflight/actions/workflows/ci.yml)
+[![CI](https://github.com/lailarallc/edi-preflight/actions/workflows/ci.yml/badge.svg)](https://github.com/lailarallc/edi-preflight/actions/workflows/ci.yml)
 
 A free web tool that catches EDI errors before they become retailer chargebacks. Parses inbound 850 Purchase Orders and validates outbound 856 Advance Ship Notices against retailer-specific specs, with chargeback-dollar attribution.
 
