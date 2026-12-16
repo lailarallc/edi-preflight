@@ -15,7 +15,7 @@ For things that didn't work, see FAILURES.md.
 
 **Started from:** PR #6 (`pb/wording`) is merged (78c8059); the 2026-12-07 entry below predates that. Cache-busting landed in 2bce303. Open items: the 2026-09-23 audit list in PLAN.md and the 2026-12-07 Next line.
 
-**Did:** /export/csv, /export/pdf and /export/validation-pdf now return 413 above 2 MB (7 new tests). fly-deploy.yml has a `gates` job (drift gate + full pytest) that the deploy needs; setup-flyctl pinned to the 1.6 SHA. client-mode.yml labels say v0.2.2, the missing-token error points to the org secret, the lib URL names lailarallc. README badge and "assumed fees" wording fixed; CLAUDE.md stack matches pyproject; Costco docstring claim removed. ce-code-review: 10 findings, all P3; 1 actionable after the gate (boundary tests), fixed. Tests 365 -> 374 passed. gitleaks: no leaks.
+**Did:** /export/csv, /export/pdf and /export/validation-pdf now return 413 above 2 MB (3 new test functions, 9 parametrized cases). fly-deploy.yml has a `gates` job (drift gate + full pytest) that the deploy needs; setup-flyctl pinned to the 1.6 SHA. client-mode.yml labels say v0.2.2, the missing-token error points to the org secret, the lib URL names lailarallc. README badge and "assumed fees" wording fixed; CLAUDE.md stack matches pyproject; Costco docstring claim removed. ce-code-review: 10 findings, all P3; 1 actionable after the gate (boundary tests), fixed. Tests 365 -> 374 passed. gitleaks: no leaks.
 
 **Already done (checked, nothing to do):** the chargeback-note long dash from 2026-12-07 is gone from the template and PDF.
 

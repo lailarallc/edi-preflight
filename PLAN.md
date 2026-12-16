@@ -273,6 +273,6 @@ unless noted.
 ### 2026-12-16 — Improvement pass
 - **Trigger:** scheduled review (/improve batch 2026-12-16)
 - **What was reviewed:** code (main.py, validators, fee math), tests, workflows, dependencies, README/CLAUDE.md, git history (gitleaks: no leaks), ce-code-review (7 reviewers)
-- **What was fixed:** 2 MB limit on the three export endpoints (+7 tests); deploy gated on drift gate + tests, flyctl pinned; client-mode.yml labels/secret guidance/URL; README badge and assumed-fee wording; CLAUDE.md stack; Costco docstring claim
+- **What was fixed:** 2 MB limit on the three export endpoints (+3 test functions, 9 cases); deploy gated on drift gate + tests, flyctl pinned; client-mode.yml labels/secret guidance/URL; README badge and assumed-fee wording; CLAUDE.md stack; Costco docstring claim
 - **Deferred:** multi-ST validation (design change); Dockerfile/dependency pinning (no Docker); workflow permissions/timeouts (P3); README unsourced dollar line (owner)
 - **Next review:** 2027-01-13
