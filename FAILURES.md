@@ -126,3 +126,15 @@ quarto" or "scope, scrollytelling, decoration"]
 **Status:** Resolved
 
 **Tags:** retailer names, labels, test, case-insensitive, samples, 850
+
+### 2026-12-16 — Rewriting a CRLF test file through Python's text mode turned a 9-line change into 587
+
+**Attempted:** Appended tests to `tests/test_main.py` by reading and writing it in Python text mode.
+
+**Why it didn't work:** The file is stored with CRLF in the index (`git ls-files --eol`: i/crlf) while most of `src/` is LF. Universal-newline reading dropped the CRs, so every line showed as changed.
+
+**What we tried instead:** Re-wrote the file with CRLF before committing; the diff dropped to the added lines. Check `git ls-files --eol <file>` before scripted edits.
+
+**Status:** Resolved (process learning)
+
+**Tags:** line endings, crlf, gitattributes, scripted edits

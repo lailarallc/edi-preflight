@@ -192,6 +192,36 @@ unless noted.
 
 ---
 
+## Improvement arc: 2026-12-16 (/improve batch)
+
+**Goal:** Improvement pass: close the open items from the 2026-09-23 audit and the 2026-12-07 handoff that can be finished and verified without Docker, production or owner rulings.
+
+**Why this arc, why now:** Batch /improve run on 2026-12-16 (no owner interview; HANDOFF open items and the 2026-09-23 audit count as owner concerns). The audit found the deploy ungated by tests, the export endpoints skipping the 2 MB limit, and stale docs and CI labels.
+
+**Tasks:**
+- [x] Export endpoints enforce the 2 MB input limit (413), with tests at the limit, over it, and for multibyte text
+- [x] Fly deploy needs a gates job (drift gate + `python -m pytest tests/ -q`); setup-flyctl pinned to the 1.6 SHA
+- [x] client-mode.yml: version labels match v0.2.2; missing-token error points to the org secret; lib URL names lailarallc
+- [x] README CI badge points at lailarallc; README states chargeback dollars rest on assumed fees
+- [x] CLAUDE.md stack section matches pyproject.toml and the five retailers
+- [x] Costco module docstring loses the unsourced "highest chargebacks" claim
+- [x] ce-code-review run; boundary/multibyte test gap fixed
+
+**Out of scope (deferred, with reason):**
+- Multi-ST interchanges: the whole 856 validator (all three layers, not only ST/SE checks) reads `envelope.transactions[0]`. A fix is a design change, not a patch. Stays in Backlog.
+- Dockerfile `pip install .` / dependency upper bounds: Docker is broken on this machine, so an image change cannot be verified here.
+- `permissions: contents: read` on workflows and `timeout-minutes` on the gates job (P3 review findings, below the confidence gate).
+- README's "hundreds of dollars per shipment" line: an unsourced dollar claim; owner-class, logged under Needs you in HANDOFF.
+- `client_mode.py` real retailer name: owner ruling 2026-12-06 keeps real names there.
+
+**Definition of done:**
+- `python -m pytest tests/ -q` passes with the new export tests (374 passed)
+- `python scripts/check_canonical_drift.py` clean
+- fly-deploy.yml `deploy` job has `needs: gates`; no `uses:` line in fly-deploy.yml ends in `@master`
+- No "v0.2.1" or "MsShawnP" in client-mode.yml; no "MsShawnP" in README.md
+
+---
+
 ## Backlog
 
 - 856 structural checks (`st_se_mismatch`, `se_count_mismatch`, `se_count_nonnumeric`) read only the first ST/SE pair in a file; later transaction sets in a multi-ST interchange go unchecked. (2026-12-11, from #9)
@@ -239,3 +269,10 @@ unless noted.
 - **Top concerns:** The Fly deploy workflow runs on every push to main with no dependency on the CI test job, so a failing commit still ships to edi.lailarallc.com (flyctl action is also pinned to @master). The three /export/* endpoints skip the 2 MB input check that /parse and /validate enforce, accepting up to the 8 MB parser ceiling into PDF generation on a 256 MB VM. HANDOFF.md stops at 2026-07-30 despite ~17 later commits (client mode, drift gate, fonts, OG), and CLAUDE.md's stack section still lists pyx12/bots-edi, pandas and weasyprint. Also: dependencies are floor-only (>=) and hand-duplicated in the Dockerfile; client-mode.yml labels say v0.2.1 while installing v0.2.2 and its error text points to per-repo secrets; README badge still points at MsShawnP; static assets have no cache-busting. 336 tests pass; canonical drift gate clean. Manual security/code-quality/data pass replaced the automated reviews.
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-12-22
+
+### 2026-12-16 — Improvement pass
+- **Trigger:** scheduled review (/improve batch 2026-12-16)
+- **What was reviewed:** code (main.py, validators, fee math), tests, workflows, dependencies, README/CLAUDE.md, git history (gitleaks: no leaks), ce-code-review (7 reviewers)
+- **What was fixed:** 2 MB limit on the three export endpoints (+7 tests); deploy gated on drift gate + tests, flyctl pinned; client-mode.yml labels/secret guidance/URL; README badge and assumed-fee wording; CLAUDE.md stack; Costco docstring claim
+- **Deferred:** multi-ST validation (design change); Dockerfile/dependency pinning (no Docker); workflow permissions/timeouts (P3); README unsourced dollar line (owner)
+- **Next review:** 2027-01-13
