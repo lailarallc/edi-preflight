@@ -18,7 +18,7 @@ A free web tool that catches EDI errors before they become retailer chargebacks.
 | Field-level | Date formats, SSCC-18 check digits, weight/measure units |
 | Retailer-specific | Spec requirements unique to each trading partner |
 
-Every finding is tagged with a severity level and, where applicable, the chargeback dollar amount the retailer would assess. Results export to PDF.
+Every finding is tagged with a severity level and, where applicable, an estimated chargeback in dollars. The per-unit fees behind that estimate are model assumptions, not any retailer's published fee schedule. Results export to PDF.
 
 **Supported retailers:** Walmart, Amazon, UNFI, KeHE, Costco.
 
