@@ -1,7 +1,6 @@
 """Costco-specific 856 ASN validation (layer 3).
 
-Costco Wholesale compliance checks. Costco has strict OTIF
-requirements with some of the highest chargebacks in retail.
+Costco Wholesale compliance checks.
 Standard S→O→T→P→I hierarchy, all levels enforced.
 """
 
