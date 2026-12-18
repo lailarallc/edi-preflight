@@ -287,3 +287,29 @@ class TestInputSizeLimit:
         r = client.post("/parse", data={"edi_text": huge})
         assert r.status_code == 200
         assert "2 MB" in r.text
+
+    @pytest.mark.parametrize(
+        "path", ["/export/csv", "/export/pdf", "/export/validation-pdf"]
+    )
+    def test_oversized_export_rejected_before_processing(self, path):
+        huge = "ISA*" + "X" * (3 * 1024 * 1024)
+        r = client.post(path, data={"edi_text": huge})
+        assert r.status_code == 413
+        assert "2 MB" in r.text
+
+    @pytest.mark.parametrize(
+        "path", ["/export/csv", "/export/pdf", "/export/validation-pdf"]
+    )
+    def test_export_at_exactly_the_limit_is_not_rejected_for_size(self, path):
+        at_limit = "ISA*" + "X" * (2 * 1024 * 1024 - 4)
+        r = client.post(path, data={"edi_text": at_limit})
+        assert r.status_code != 413
+
+    @pytest.mark.parametrize(
+        "path", ["/export/csv", "/export/pdf", "/export/validation-pdf"]
+    )
+    def test_export_limit_counts_utf8_bytes_not_characters(self, path):
+        # 1.1M characters, 2.2 MB once encoded: over the limit in bytes only.
+        multibyte = "ISA*" + "\u00e9" * (1_100_000)
+        r = client.post(path, data={"edi_text": multibyte})
+        assert r.status_code == 413

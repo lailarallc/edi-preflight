@@ -10,7 +10,7 @@ Read `../lailara-design-system/LAILARA_DESIGN_SYSTEM.md` before any visual work 
 Free EDI tool for $15M–$30M specialty food brands doing EDI by hand.
 Two modes: (A) parse inbound 850 Purchase Orders into structured data
 with CSV/PDF export, (B) validate outbound 856 ASNs against
-retailer-specific specs (Walmart MVP) with severity-tagged findings and
+retailer-specific specs (Walmart, Amazon, UNFI, KeHE, Costco) with severity-tagged findings and
 chargeback-dollar attribution. Targets the segment stuck between manual
 processes and expensive VAN platforms. A free worked example. No offer or price is attached to it.
 
@@ -24,11 +24,11 @@ Tier: Medium
 ## Stack and tools
 
 - Primary language: Python
-- Key packages/libraries: FastAPI, HTMX, Jinja2, pyx12 or bots-edi (TBD), pandas, reportlab or weasyprint
+- Key packages/libraries: FastAPI, uvicorn, Jinja2, python-multipart, ReportLab (PDF); HTMX self-hosted in src/static. X12 parsing is the in-repo tokenizer (src/x12_tokenizer.py), no EDI library
 - Database: None (stateless — no document storage)
 - Entry point: `src/main.py` (FastAPI app)
 - Rendering: Jinja2 server-side templates
-- Hosting: Fly.io with custom domain
+- Hosting: Fly.io (edi.lailarallc.com); deploys on push to main via .github/workflows/fly-deploy.yml
 - CI: GitHub Actions
 
 ## Project files

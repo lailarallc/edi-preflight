@@ -207,7 +207,23 @@ def _safe_filename(value: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]", "", value)
 
 
+def _too_large_response(edi_text: str) -> Response | None:
+    # The export forms post the document back as text. Without this check they
+    # accept anything up to the 8 MB parser ceiling, past the 2 MB limit that
+    # /parse and /validate enforce, and feed it to PDF generation.
+    if len(edi_text.encode("utf-8")) > _MAX_INPUT_BYTES:
+        return Response(
+            content="Document exceeds the 2 MB limit.",
+            status_code=413,
+            media_type="text/plain",
+        )
+    return None
+
+
 def _validate_856_or_error(edi_text: str, retailer: str = "auto"):
+    too_large = _too_large_response(edi_text)
+    if too_large:
+        return None, None, None, too_large
     try:
         tokens = tokenize(edi_text)
         envelope = parse_envelope(tokens)
@@ -248,6 +264,9 @@ def _validate_856_or_error(edi_text: str, retailer: str = "auto"):
 
 
 def _extract_po_or_error(edi_text: str):
+    too_large = _too_large_response(edi_text)
+    if too_large:
+        return None, too_large
     try:
         tokens = tokenize(edi_text)
         envelope = parse_envelope(tokens)

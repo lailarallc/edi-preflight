@@ -1,6 +1,6 @@
 # EDI Preflight
 
-[![CI](https://github.com/MsShawnP/edi-preflight/actions/workflows/ci.yml/badge.svg)](https://github.com/MsShawnP/edi-preflight/actions/workflows/ci.yml)
+[![CI](https://github.com/lailarallc/edi-preflight/actions/workflows/ci.yml/badge.svg)](https://github.com/lailarallc/edi-preflight/actions/workflows/ci.yml)
 
 A free web tool that catches EDI errors before they become retailer chargebacks. Parses inbound 850 Purchase Orders and validates outbound 856 Advance Ship Notices against retailer-specific specs, with chargeback-dollar attribution.
 
@@ -18,7 +18,7 @@ A free web tool that catches EDI errors before they become retailer chargebacks.
 | Field-level | Date formats, SSCC-18 check digits, weight/measure units |
 | Retailer-specific | Spec requirements unique to each trading partner |
 
-Every finding is tagged with a severity level and, where applicable, the chargeback dollar amount the retailer would assess. Results export to PDF.
+Every finding is tagged with a severity level and, where applicable, an estimated chargeback in dollars. The per-unit fees behind that estimate are model assumptions, not any retailer's published fee schedule. Results export to PDF.
 
 **Supported retailers:** Walmart, Amazon, UNFI, KeHE, Costco.
 
@@ -26,7 +26,7 @@ Every finding is tagged with a severity level and, where applicable, the chargeb
 
 ## Why it matters
 
-Specialty food manufacturers in the $15M–$30M range often process EDI documents manually — keying line items from 850 Purchase Orders into spreadsheets, assembling 856 ASNs by hand, and hoping nothing triggers a chargeback. A single non-compliant ASN can cost hundreds of dollars per shipment in retailer penalties, and manual re-keying of POs burns operations hours every week.
+Specialty food manufacturers in the $15M–$30M range often process EDI documents manually — keying line items from 850 Purchase Orders into spreadsheets, assembling 856 ASNs by hand, and hoping nothing triggers a chargeback. A single non-compliant ASN can draw a retailer penalty, and manual re-keying of POs burns operations hours every week.
 
 EDI Preflight handles both sides of that problem: it turns raw PO files into clean, ERP-ready data, and it flags ASN errors — priced in chargeback dollars — before the document ever reaches the retailer.
 

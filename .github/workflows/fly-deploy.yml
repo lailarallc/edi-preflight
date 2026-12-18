@@ -6,8 +6,29 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Credential-free gates that must pass before a deploy: the canonical drift
+  # gate and the test suite (the same commands canonical-drift.yml and ci.yml
+  # run). Workflows can't `needs:` each other, so the deploy repeats them here.
+  # client-mode is NOT a gate: it needs LAILARA_ENGAGEMENT_TOKEN, and a token
+  # expiry must never block a deploy (see client-mode.yml).
+  gates:
+    name: Pre-deploy gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Canonical drift gate
+        run: python scripts/check_canonical_drift.py
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+      - name: Run tests
+        run: python -m pytest tests/ -q
+
   deploy:
     name: Deploy
+    needs: gates
     runs-on: ubuntu-latest
     concurrency: deploy-group
     steps:
@@ -16,7 +37,8 @@ jobs:
       - name: Engagement guard
         run: python3 scripts/engagement_guard.py
 
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      # Pinned to the 1.6 release commit; @master moved under every deploy.
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
 
       - run: flyctl deploy --remote-only
         env:

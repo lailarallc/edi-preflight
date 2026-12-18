@@ -41,6 +41,16 @@ Each entry:
 
 ---
 
+### 2026-12-16 — Export endpoints reject input over 2 MB with a 413
+- **Why:** /parse and /validate stopped at 2 MB, but the export forms accepted up to the 8 MB parser ceiling and fed it to PDF generation on a 256 MB VM. A plain-text 413 matches the existing plain-text 400s on the same routes.
+- **Scope:** `_too_large_response` in `src/main.py`, called first in `_extract_po_or_error` and `_validate_856_or_error`. Measured in UTF-8 bytes, like `_read_edi_content`.
+- **Do not:** add an endpoint that accepts EDI text without passing it through `_read_edi_content` or `_too_large_response`. The routes today: /parse, /validate, /export/csv, /export/pdf, /export/validation-pdf.
+
+### 2026-12-16 — Deploy waits for the drift gate and the full test suite
+- **Why:** fly-deploy.yml shipped every push to main with no test dependency. Workflows cannot `needs:` each other, so a `gates` job in fly-deploy.yml repeats ci.yml's test command and the drift gate (same pattern as decompose-sales-penetration). client-mode is not a gate: it needs a token, and a token expiry must not block a deploy. setup-flyctl is pinned to the 1.6 release SHA (ed8efb3), which differs from master only in CODEOWNERS/dependabot files.
+- **Safe default taken for the owner:** committed on the branch only; merging triggers a production deploy, so the merge is the owner's call.
+- **Do not:** change the test command in ci.yml without changing the gates job in fly-deploy.yml to match.
+
 ## Data & Schema
 
 [Decisions about data sources, schemas, transformations]
