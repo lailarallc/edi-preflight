@@ -326,3 +326,15 @@ FAILURES.md, configured project structure, pushed to GitHub.
 **Next:** Run /clarify to scope the work, then define PLAN.md arc.
 
 ---
+
+## 2026-12-18 12:11
+
+**What changed:** Unsourced hundreds-of-dollars claim cut from README; export size limit and deploy gate merged.
+
+**Why:** No source for the figure. Owner approved 2026-12-18 (NEEDS-YOU #142).
+
+**State:** 374 tests pass locally. Deploys now wait for the drift gate and tests.
+
+**Next:** Multi-ST design and dependency pinning (PLAN.md).
+
+---
