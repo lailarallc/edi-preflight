@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   # Credential-free gates that must pass before a deploy: the canonical drift
   # gate and the test suite (the same commands canonical-drift.yml and ci.yml
