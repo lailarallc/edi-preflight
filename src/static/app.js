@@ -13,6 +13,16 @@ function switchMode(mode) {
         }
     });
     document.getElementById('results').innerHTML = '';
+    hideSampleIntro();
+}
+
+// The headline above the forms describes the sample the page opened on. Once
+// the visitor runs anything else, it no longer describes what is on screen.
+function hideSampleIntro() {
+    var intro = document.getElementById('sample-intro');
+    if (intro) {
+        intro.hidden = true;
+    }
 }
 
 function loadSample(docType, textareaId) {
@@ -56,6 +66,7 @@ document.querySelectorAll('.try-sample').forEach(function(btn) {
 // users are taken to the new content instead of being left on the submit
 // button with no announcement. The results container is also aria-live.
 document.getElementById('results').addEventListener('htmx:afterSwap', function() {
+    hideSampleIntro();
     var heading = this.querySelector('h2, h3');
     if (heading) {
         heading.setAttribute('tabindex', '-1');

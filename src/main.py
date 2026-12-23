@@ -1,7 +1,6 @@
 import logging
 import re
 from pathlib import Path
-from urllib.parse import quote
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, Response
@@ -22,6 +21,7 @@ from src.validate_856_kehe import validate_856_kehe
 from src.validate_856_unfi import validate_856_unfi
 from src.validate_856_walmart import validate_856_walmart
 from src.formatting import format_currency, format_edi_date, format_quantity
+from src.plain_english import plain_english
 from src.x12_tokenizer import TokenizeError, tokenize
 
 _log = logging.getLogger("edi_preflight")
@@ -100,12 +100,17 @@ _SAMPLES_DIR = _SRC_DIR.parent / "samples"
 templates.env.filters["edi_date"] = format_edi_date
 templates.env.filters["currency"] = format_currency
 templates.env.filters["qty"] = format_quantity
+templates.env.filters["plain_english"] = plain_english
 templates.env.globals["css_version"] = CSS_VERSION
 
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse(request, "index.html")
+    # The page opens on the broken sample 856, already validated.
+    context = _sample_context()
+    if context is None:
+        return templates.TemplateResponse(request, "index.html", {"sample": False})
+    return templates.TemplateResponse(request, "index.html", {"sample": True, **context})
 
 
 # The 856 sample must exercise a chargeback-tier rule, not only a structural
@@ -322,16 +327,6 @@ _RETAILER_VALIDATORS = {
     Retailer.COSTCO: validate_856_costco,
 }
 
-# Real names: used only where no dollar figure appears (the results-CTA mailto).
-_RETAILER_LABELS = {
-    Retailer.WALMART: "Walmart",
-    Retailer.AMAZON: "Amazon",
-    Retailer.UNFI: "UNFI",
-    Retailer.KEHE: "KeHE",
-    Retailer.COSTCO: "Costco",
-    Retailer.UNKNOWN: "Unknown",
-}
-
 # Display labels: the results page and validation PDF print assumed chargeback
 # dollars, and a real retailer name never sits beside an assumed dollar amount
 # (owner ruling 2026-12-06; labels follow the fleet retailer_display_labels map).
@@ -343,6 +338,52 @@ _RETAILER_DISPLAY_LABELS = {
     Retailer.COSTCO: "Club retailer",
     Retailer.UNKNOWN: "Unknown",
 }
+
+
+def _run_validation(envelope, content: str, retailer: str = "auto") -> dict:
+    """Validate a parsed 856 and return the context the results template needs.
+
+    Raises whatever the validators raise; callers decide how to report it.
+    """
+    detected = envelope.retailer
+    if retailer != "auto":
+        try:
+            detected = Retailer(retailer)
+        except ValueError:
+            pass
+
+    result = validate_856(envelope)
+    validator = _RETAILER_VALIDATORS.get(detected)
+    if validator:
+        result = validator(result)
+
+    return {
+        "result": result,
+        "retailer_label": _RETAILER_DISPLAY_LABELS.get(detected, "Unknown"),
+        "finding_counts": {
+            "total": len(result.findings),
+            "structural": len(result.structural_findings),
+            "field": len(result.field_findings),
+            "retailer": len(result.retailer_findings),
+        },
+        "edi_content": content,
+        "retailer_value": detected.value,
+    }
+
+
+def _sample_context() -> dict | None:
+    """The broken sample 856, validated, for the page to open on.
+
+    Returns None if the sample cannot be read or validated, and the page then
+    opens on the empty forms as before.
+    """
+    try:
+        content = _SAMPLE_FILES["856"].read_text()
+        envelope = parse_envelope(tokenize(content))
+        return _run_validation(envelope, content)
+    except Exception:
+        _log.exception("Could not validate the sample 856 for the landing page")
+        return None
 
 
 @app.post("/validate", response_class=HTMLResponse)
@@ -393,23 +434,12 @@ async def validate_edi(
                         "purchase order.",
             })
 
-    # Determine retailer for layer 3
-    detected = envelope.retailer
-    if retailer != "auto":
-        try:
-            detected = Retailer(retailer)
-        except ValueError:
-            pass
-
     # Run structural + field-level + retailer-specific validation. This runs
     # inside its own error handler because malformed-but-tokenizable input can
     # still trip the validators (e.g. a non-numeric SE01, a pathologically deep
     # HL chain) — surface a friendly error instead of a 500.
     try:
-        result = validate_856(envelope)
-        validator = _RETAILER_VALIDATORS.get(detected)
-        if validator:
-            result = validator(result)
+        context = _run_validation(envelope, content, retailer)
     except Exception:
         _log.exception("Unexpected error validating 856")
         return templates.TemplateResponse(request, "partials/error.html", {
@@ -417,65 +447,8 @@ async def validate_edi(
             "hint": "The document may not be a valid EDI X12 file.",
         })
 
-    retailer_label = _RETAILER_LABELS.get(detected, detected.value.title())
-    retailer_display = _RETAILER_DISPLAY_LABELS.get(detected, "Unknown")
-
-    finding_counts = {
-        "total": len(result.findings),
-        "structural": len(result.structural_findings),
-        "field": len(result.field_findings),
-        "retailer": len(result.retailer_findings),
-    }
-
-    # Prefilled mailto for the results CTA — summary metrics only. The document
-    # itself is never transmitted; the user attaches it from their own mail
-    # client, keeping the "documents are not stored" promise intact.
-    _subject = f"EDI validation: {retailer_label} 856 ASN"
-    _body = (
-        "Hi Shawn,\r\n\r\n"
-        f"I ran an 856 ASN through your EDI pre-flight for {retailer_label} "
-        "and got:\r\n\r\n"
-        "Document: 856 ASN\r\n"
-        f" Retailer: {retailer_label}\r\n"
-        f" Findings: {finding_counts['total']}\r\n\r\n"
-        "My file is attached. Which of these will actually cost me?\r\n\r\n"
-        "Thanks,\r\n"
-    )
-    mailto_link = (
-        "mailto:shawn@lailarallc.com?subject="
-        + quote(_subject)
-        + "&body="
-        + quote(_body)
-    )
-
-    # Clean-case variant — same mechanism, adapted body for a 0-finding result.
-    _body_clean = (
-        "Hi Shawn,\r\n\r\n"
-        f"I ran an 856 ASN through your EDI pre-flight for {retailer_label} "
-        "and it came back clean.\r\n\r\n"
-        "Document: 856 ASN\r\n"
-        f" Retailer: {retailer_label}\r\n\r\n"
-        "Can you check my other EDI documents, or trace where past chargebacks "
-        "started? Files attached.\r\n\r\n"
-        "Thanks,\r\n"
-    )
-    mailto_link_clean = (
-        "mailto:shawn@lailarallc.com?subject="
-        + quote(_subject)
-        + "&body="
-        + quote(_body_clean)
-    )
-
     return templates.TemplateResponse(
-        request, "partials/validation_results.html", {
-            "result": result,
-            "retailer_label": retailer_display,
-            "finding_counts": finding_counts,
-            "edi_content": content,
-            "retailer_value": detected.value,
-            "mailto_link": mailto_link,
-            "mailto_link_clean": mailto_link_clean,
-        }
+        request, "partials/validation_results.html", context
     )
 
 

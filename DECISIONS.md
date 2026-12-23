@@ -121,3 +121,11 @@ When a decision is overturned:
 3. Note the link in both directions
 
 This preserves the history of why something is the way it is.
+
+## 2026-12-23 — The page opens on the broken sample, validated on the server
+
+- **Decision:** `GET /` validates the sample 856 through the same `_run_validation` the `/validate` route uses and renders the findings into the page.
+- **Alternatives:** (a) have the browser fetch and submit the sample after load. Rejected: the report would appear late and not at all without scripts. (b) Store the rendered findings. Rejected: a second copy that could drift from the validator.
+- **Why:** the headline count comes from the validator on every load, and a test holds the landing page's findings equal to the `/validate` response for the same document.
+- **Plain English:** one sentence per rule_id, kept beside the technical message, not in place of it. The person fixing the file needs the segment and element; a reader who does not know X12 needs the sentence.
+

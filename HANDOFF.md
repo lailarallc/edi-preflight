@@ -350,3 +350,15 @@ FAILURES.md, configured project structure, pushed to GitHub.
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-23 — 2027 refresh pass
+
+**What changed:** The page opens on the broken sample 856 with its 4 findings, and every finding has a plain-English line. New colors and heading font, shared tab icon, new header and footer, a "Counted" headline and a closing "How to Check These Figures" section. The "free read" offer is replaced by the written-contact line.
+
+**Why:** Owner's 2027 refresh plan. No validation rule changed.
+
+**State:** 372 tests pass (7 new). Checked in a browser at 1440 and 375: no sideways scroll; fixing one date and re-running drops the count from 4 to 3; the 850 sample still parses.
+
+**Next:** PDF heading font (shared palette package). The sample document's own text names a real retailer as the receiver, as it did before; the results beside it use the display label.
+
+---

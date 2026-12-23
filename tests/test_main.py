@@ -313,3 +313,65 @@ class TestInputSizeLimit:
         multibyte = "ISA*" + "\u00e9" * (1_100_000)
         r = client.post(path, data={"edi_text": multibyte})
         assert r.status_code == 413
+
+
+class TestSampleOnArrival:
+    """The landing page opens on the broken sample 856, already validated."""
+
+    def test_page_opens_on_the_sample_findings(self):
+        r = client.get("/")
+        assert r.status_code == 200
+        assert "The validator found 4 errors in this sample ship notice." in r.text
+        assert "856 ASN Validation" in r.text
+
+    def test_sample_copy_matches_what_the_sample_actually_breaks(self):
+        # The intro says: three dates in the wrong format and a label number
+        # two digits too long. If the sample changes, that sentence must too.
+        from src.envelope import parse_envelope
+        from src.main import _SAMPLE_FILES, _run_validation
+        from src.x12_tokenizer import tokenize
+
+        content = _SAMPLE_FILES["856"].read_text()
+        result = _run_validation(parse_envelope(tokenize(content)), content)["result"]
+        assert sorted(f.rule_id for f in result.findings) == [
+            "invalid_bsn_date", "invalid_dtm_date", "invalid_dtm_date", "invalid_sscc18_format",
+        ]
+        sscc = next(f for f in result.findings if f.rule_id == "invalid_sscc18_format")
+        assert "is 20 digits" in sscc.message
+
+    def test_landing_page_and_validate_route_render_the_same_findings(self):
+        sample = client.get("/sample/856").text
+        posted = client.post("/validate", data={"edi_text": sample, "retailer": "auto"})
+        assert posted.text.strip() in client.get("/").text
+
+    def test_page_falls_back_to_the_empty_forms_when_the_sample_is_missing(self, monkeypatch, tmp_path):
+        import src.main as main
+        monkeypatch.setitem(main._SAMPLE_FILES, "856", tmp_path / "missing.edi")
+        r = client.get("/")
+        assert r.status_code == 200
+        assert "Check a Ship Notice Before You Send It" in r.text
+        assert "856 ASN Validation" not in r.text
+
+    def test_landing_page_shows_no_real_retailer_name_beside_the_assumed_fee(self):
+        r = client.get("/")
+        results = r.text.split('id="results"', 1)[1].split('class="check"', 1)[0]
+        assert _real_names_in(_visible_results_text(results)) == []
+
+
+class TestPlainEnglish:
+    def test_every_rule_the_validator_can_raise_has_a_plain_sentence(self):
+        import re as _re
+        from pathlib import Path
+        from src.plain_english import PLAIN_ENGLISH
+
+        src_dir = Path(__file__).resolve().parent.parent / "src"
+        raised = set()
+        for path in src_dir.glob("validate_856*.py"):
+            raised |= set(_re.findall(r'rule_id="([a-z0-9_]+)"', path.read_text()))
+        assert raised, "no rule ids found"
+        assert raised - set(PLAIN_ENGLISH) == set()
+
+    def test_findings_carry_the_plain_sentence(self):
+        r = client.get("/")
+        assert "In plain English:" in r.text
+        assert "An SSCC is exactly 18 digits." in r.text

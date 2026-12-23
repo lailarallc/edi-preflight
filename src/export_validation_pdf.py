@@ -31,15 +31,15 @@ _BORDER = colors.HexColor("#d9d9d9")
 
 _SEVERITY_COLORS = {
     Severity.BLOCKS_TRANSMISSION: colors.HexColor("#cc100a"),
-    Severity.WILL_CAUSE_CHARGEBACK: colors.HexColor("#ee8a2a"),
-    Severity.MAY_CAUSE_CHARGEBACK: colors.HexColor("#f9c31f"),
+    Severity.WILL_CAUSE_CHARGEBACK: colors.HexColor("#b04468"),
+    Severity.MAY_CAUSE_CHARGEBACK: colors.HexColor("#8f2b4f"),
     Severity.COSMETIC: colors.HexColor("#b3b3b3"),
 }
 
 _SEVERITY_BG = {
     Severity.BLOCKS_TRANSMISSION: colors.HexColor("#fce8e7"),
-    Severity.WILL_CAUSE_CHARGEBACK: colors.HexColor("#fdeee0"),
-    Severity.MAY_CAUSE_CHARGEBACK: colors.HexColor("#fef5d8"),
+    Severity.WILL_CAUSE_CHARGEBACK: colors.HexColor("#fac3d0"),
+    Severity.MAY_CAUSE_CHARGEBACK: colors.HexColor("#fee8ed"),
     Severity.COSMETIC: colors.HexColor("#e8eaf4"),
 }
 
@@ -77,7 +77,7 @@ def _build_header(result: ValidationResult, retailer_label: str) -> list:
     # Verdict line
     if result.is_valid:
         pass_style = _STYLES["Normal"].clone("pass_style")
-        pass_style.textColor = colors.HexColor("#0e6e5a")
+        pass_style.textColor = colors.HexColor("#1f6b57")
         pass_style.fontSize = 11
         elements.append(Paragraph(
             "<b>PASS</b>: No issues found across all validation layers.",
