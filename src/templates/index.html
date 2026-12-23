@@ -1,20 +1,32 @@
 {% extends "base.html" %}
 
-{% block title %}EDI Pre-flight{% endblock %}
+{% block title %}EDI Pre-flight | Lailara LLC{% endblock %}
 
 {% block content %}
+{% if sample %}
+<section class="sample-intro" id="sample-intro">
+    <p class="eyebrow">EDI Pre-flight &middot; Sample Ship Notice</p>
+    <h1>The validator found {{ finding_counts.total }} errors in this sample ship notice.</h1>
+    <p class="counted"><span class="tag">Counted</span> by the validator when this page loaded, from the sample document in the box below. <a href="#results">See each one</a>.</p>
+    <p class="mine">I broke this ship notice on purpose: three dates in the wrong format and a carton label number two digits too long. Each finding names the line and says what is wrong in plain English. Paste your own 856 over the sample and it gets the same check.</p>
+    <p class="invented">The sample is an invented ship notice from Cinderhaven Provisions, an invented company, and it is a synthetic dataset.</p>
+</section>
+{% else %}
+<h1 class="page-title">Check a Ship Notice Before You Send It</h1>
+<p class="page-lede">Paste an outbound 856 ship notice to check it against retailer and distributor rules, or an inbound 850 purchase order to read it into a table.</p>
+{% endif %}
 <div class="mode-tabs" role="tablist" aria-label="EDI document mode">
-    <button type="button" class="mode-tab active" data-mode="inbound"
-            id="tab-inbound" role="tab" aria-selected="true"
-            aria-controls="mode-inbound">Inbound 850 Parser</button>
-    <button type="button" class="mode-tab" data-mode="outbound"
-            id="tab-outbound" role="tab" aria-selected="false"
+    <button type="button" class="mode-tab{% if sample %} active{% endif %}" data-mode="outbound"
+            id="tab-outbound" role="tab" aria-selected="{{ 'true' if sample else 'false' }}"
             aria-controls="mode-outbound">Outbound 856 Validator</button>
+    <button type="button" class="mode-tab{% if not sample %} active{% endif %}" data-mode="inbound"
+            id="tab-inbound" role="tab" aria-selected="{{ 'false' if sample else 'true' }}"
+            aria-controls="mode-inbound">Inbound 850 Parser</button>
 </div>
 
-<div id="mode-inbound" class="mode-panel" role="tabpanel" aria-labelledby="tab-inbound">
+<div id="mode-inbound" class="mode-panel{% if sample %} mode-panel-hidden{% endif %}" role="tabpanel" aria-labelledby="tab-inbound">
     <p class="mode-description">Paste or upload an inbound 850 Purchase Order to extract structured line items, allowances, and addresses.</p>
-    <button type="button" class="try-sample" data-doc-type="850" data-textarea-id="edi_text_850">Try a sample Walmart 850</button>
+    <button type="button" class="try-sample" data-doc-type="850" data-textarea-id="edi_text_850">Try a Sample 850</button>
     <form hx-post="/parse" hx-target="#results" hx-swap="innerHTML" hx-indicator="#loading-inbound" enctype="multipart/form-data">
         <div class="input-group">
             <label for="edi_text_850">Paste EDI document</label>
@@ -27,15 +39,15 @@
             <input type="file" id="file_850" name="file" accept=".edi,.txt,.x12">
         </div>
         <div class="form-actions">
-            <button type="submit">Parse Document</button>
+            <button type="submit">Read This Document</button>
             <span id="loading-inbound" class="htmx-indicator" role="status">Parsing...</span>
         </div>
     </form>
 </div>
 
-<div id="mode-outbound" class="mode-panel mode-panel-hidden" role="tabpanel" aria-labelledby="tab-outbound">
-    <p class="mode-description">Paste or upload an outbound 856 ASN to validate against retailer-specific rules. Findings include severity tags and chargeback-dollar estimates.</p>
-    <button type="button" class="try-sample" data-doc-type="856" data-textarea-id="edi_text_856">Try a sample Walmart 856</button>
+<div id="mode-outbound" class="mode-panel{% if not sample %} mode-panel-hidden{% endif %}" role="tabpanel" aria-labelledby="tab-outbound">
+    <p class="mode-description">Paste or upload an outbound 856 ship notice to check it against retailer-specific rules. Each finding carries a severity and a plain-English line.</p>
+    <button type="button" class="try-sample" data-doc-type="856" data-textarea-id="edi_text_856">Reload the Broken Sample 856</button>
     <form hx-post="/validate" hx-target="#results" hx-swap="innerHTML" hx-indicator="#loading-outbound" enctype="multipart/form-data">
         <div class="input-row">
             <div class="input-group input-group-retailer">
@@ -53,7 +65,7 @@
         <div class="input-group">
             <label for="edi_text_856">Paste EDI document</label>
             <textarea id="edi_text_856" name="edi_text" rows="12"
-                      placeholder="Paste your 856 ASN here..."></textarea>
+                      placeholder="Paste your 856 ASN here...">{% if sample %}{{ edi_content }}{% endif %}</textarea>
         </div>
         <div class="input-divider">or</div>
         <div class="input-group">
@@ -61,12 +73,22 @@
             <input type="file" id="file_856" name="file" accept=".edi,.txt,.x12">
         </div>
         <div class="form-actions">
-            <button type="submit">Validate Document</button>
+            <button type="submit">Check This Document</button>
             <span id="loading-outbound" class="htmx-indicator" role="status">Validating...</span>
         </div>
     </form>
 </div>
 
-<div id="results" role="region" aria-live="polite" aria-label="Results"></div>
+<div id="results" role="region" aria-live="polite" aria-label="Results">{% if sample %}{% include "partials/validation_results.html" %}{% endif %}</div>
+
+<section class="check" aria-labelledby="check-title">
+    <h2 id="check-title">How to Check These Figures</h2>
+    <ol>
+        <li><strong>Find the errors yourself.</strong> In the sample 856, the line starting BSN carries the date 05/10/2026, and two lines starting DTM carry dates with dashes or slashes. The standard format is eight digits: 20260510.</li>
+        <li><strong>Count the label number.</strong> The line starting MAN carries the carton's label number. Count its digits. An SSCC has 18, and the sample's has 20.</li>
+        <li><strong>Fix one and run it again.</strong> Change 05/10/2026 on the BSN line to 20260510 and press Check This Document. The count should drop by one.</li>
+        <li><strong>Take the code.</strong> The rules, the sample documents and the tests are in the <a href="https://github.com/lailarallc/edi-preflight" target="_blank" rel="noopener">public repository</a>. Any dollar figure on a finding is a model assumption and is labeled as one. It is not a retailer's published fee.</li>
+    </ol>
+</section>
 
 {% endblock %}

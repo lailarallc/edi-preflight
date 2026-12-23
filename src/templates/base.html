@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Free EDI validation tool for specialty food brands. Parse inbound 850 Purchase Orders and validate outbound 856 ASNs against national retailer, marketplace, club retailer, and distributor specs. No login required.">
-    <meta property="og:title" content="EDI Pre-flight: Free EDI Parser &amp; Validator">
-    <meta property="og:description" content="Parse 850 Purchase Orders and validate 856 ASNs against retailer specs. Chargeback estimates, severity tags, CSV/PDF export. Free, no login.">
+    <meta name="description" content="Check an outbound 856 ship notice against retailer and distributor rules, or read an inbound 850 purchase order into a table. The page opens on a broken sample with each error explained in plain English. No login required.">
+    <meta property="og:title" content="EDI Pre-flight | Lailara LLC">
+    <meta property="og:description" content="Check 856 ship notices against retailer rules and read 850 purchase orders into a table. Opens on a broken sample, with each error explained in plain English. No login.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://edi.lailarallc.com">
     <meta property="og:image" content="https://lailarallc.com/og/s/edi.png">
@@ -16,17 +16,17 @@
     <meta property="og:image:alt" content="EDI Pre-flight">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://lailarallc.com/og/s/edi.png">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈</text></svg>">
-    <title>{% block title %}EDI Pre-flight: Free EDI Parser &amp; Validator{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="alternate icon" href="/static/favicon.ico" sizes="any">
+    <title>{% block title %}EDI Pre-flight | Lailara LLC{% endblock %}</title>
     <link rel="stylesheet" href="/static/style.css?v={{ css_version }}">
     <script src="/static/htmx.min.js"></script>
 </head>
 <body>
     <header>
         <div class="container">
-            <h1 class="brand-name"><a href="/">EDI Pre-flight</a></h1>
-            <p class="tagline">Parse inbound 850s · Validate outbound 856s</p>
-            <p class="hero-why">Catch the ship-notice and barcode errors that trigger retailer chargebacks, before you transmit.</p>
+            <a class="wordmark" href="https://lailarallc.com" target="_blank" rel="noopener">Lailara LLC</a>
+            <a class="tool-name" href="/">EDI Pre-flight</a>
         </div>
     </header>
     <main class="container">
@@ -34,8 +34,8 @@
     </main>
     <footer>
         <div class="container">
-            <p>Your documents are not stored. Everything is discarded when your session ends.</p>
-            <p>Built for specialty food brands. Not affiliated with any retailer or VAN. Built by <a href="https://lailarallc.com">Lailara LLC</a>: data hygiene and process hygiene.</p>
+            <p>Built by <a href="https://lailarallc.com">Lailara LLC</a>: data operations, data and process hygiene, and business intelligence.</p>
+            <p class="footer-note">The sample documents are invented, and they are a synthetic dataset with errors planted on purpose. Your documents are not stored. Everything is discarded when your session ends. Not affiliated with any retailer, distributor or EDI network.</p>
         </div>
     </footer>
     <script src="/static/app.js"></script>

@@ -5,6 +5,22 @@ session. For session-by-session state, see HANDOFF.md.
 
 ---
 
+## 2027 refresh pass (2026-12-23, branch refresh-2027)
+
+Owner-directed, from the "Lailara 2027 plan, version 3" doc. One pass, one pull request.
+
+- [x] Broken sample on arrival: the page opens on the sample 856 (`samples/walmart/856_bad_dtm.edi`), already validated on the server, with the outbound tab first. If the sample cannot be read, the page opens on the empty forms
+- [x] Errors in plain English: one sentence per rule in `src/plain_english.py`, shown under each finding; a test fails if a rule has no sentence
+- [x] 2027 colors (logo green buttons and tab line, deep navy headings, berry in place of orange, dark forest footer); red stays on blocking errors; Source Serif 4 headings; Playfair web fonts removed; shared tab icon
+- [x] Header with the Lailara LLC wordmark and the tool name; three-lane footer
+- [x] "Counted" headline, first-person line, invented-company sentence; closing "How to Check These Figures" section
+- [x] The "free read" and "No call" offers and the /services link are replaced by "Describe it in writing. I reply within one business day."; the mailto summary is removed
+- [x] Validation PDF: berry in place of orange and amber
+- [ ] PDF headings still use Playfair Display (`src/brand_fonts/` is vendored from the shared palette package; fix there, then re-vendor)
+- [ ] New screenshot, video and share image: redone once and last (website repo)
+
+---
+
 ## Goal
 
 Harden, complete the product layer, and improve code quality so
