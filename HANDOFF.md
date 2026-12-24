@@ -362,3 +362,15 @@ FAILURES.md, configured project structure, pushed to GitHub.
 **Next:** PDF heading font (shared palette package). The sample document's own text names a real retailer as the receiver, as it did before; the results beside it use the display label.
 
 ---
+
+## 2026-12-23 23:06
+
+**What changed:** Voice v3 replaces the Economist style bullet.
+
+**Why:** Shawn approved voice v3 on 2026-12-23; it replaces the Economist voice.
+
+**State:** `CLAUDE.md` only; no code or figure changed.
+
+**Next:** Nothing open from this change.
+
+---
